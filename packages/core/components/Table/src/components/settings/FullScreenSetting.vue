@@ -1,0 +1,20 @@
+<template>
+  <Tooltip placement="top">
+    <template #title>
+      <span>{{ t('component.table.settingFullScreen') }}</span>
+    </template>
+    <FullscreenOutlined @click="toggle" v-if="!isFullscreen" />
+    <FullscreenExitOutlined @click="toggle" v-else />
+  </Tooltip>
+</template>
+<script lang="ts" setup name="FullScreenSetting">
+  import { Tooltip } from 'antdv-next';
+  import { FullscreenOutlined, FullscreenExitOutlined } from '@antdv-next/icons';
+  import { useFullscreen } from '@vueuse/core';
+  import { useI18n } from '@jeesite/core/hooks/web/useI18n';
+  import { useTableContext } from '../../hooks/useTableContext';
+
+  const table = useTableContext();
+  const { t } = useI18n();
+  const { toggle, isFullscreen } = useFullscreen(table.wrapRef);
+</script>

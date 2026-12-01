@@ -1,0 +1,17 @@
+<template>
+  <div v-if="showFrame">
+    <template v-for="frame in getFramePages" :key="frame.path">
+      <FramePage v-if="frame.meta.frameSrc && hasRenderFrame(frame.name)" v-show="showIframe(frame)" :frame="frame" />
+    </template>
+  </div>
+</template>
+<script lang="ts" setup name="FrameLayout">
+  import { unref, computed } from 'vue';
+  import FramePage from '@jeesite/core/layouts/iframe/FramePage.vue';
+
+  import { useFrameKeepAlive } from './useFrameKeepAlive';
+
+  const { getFramePages, hasRenderFrame, showIframe } = useFrameKeepAlive();
+
+  const showFrame = computed(() => unref(getFramePages).length > 0);
+</script>

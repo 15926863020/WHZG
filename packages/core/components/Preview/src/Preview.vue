@@ -1,0 +1,78 @@
+<template>
+  <div class="jeesite-image-preview">
+    <PreviewGroup>
+      <slot v-if="!imageList || $slots.default"></slot>
+      <template v-else>
+        <template v-for="item in getImageList" :key="item.src">
+          <Image v-bind="item">
+            <template #placeholder v-if="item.placeholder">
+              <Image v-bind="item" :src="item.placeholder" :preview="false" />
+            </template>
+          </Image>
+        </template>
+      </template>
+    </PreviewGroup>
+  </div>
+</template>
+<script lang="ts" setup name="ImagePreview">
+  import type { PropType } from 'vue';
+  import { computed } from 'vue';
+
+  import { Image } from 'antdv-next';
+  import { propTypes } from '@jeesite/core/utils/propTypes';
+  import { isString } from '@jeesite/core/utils/is';
+
+  interface ImageProps {
+    alt?: string;
+    fallback?: string;
+    src: string;
+    width: string | number;
+    height?: string | number;
+    placeholder?: string | boolean;
+    preview?:
+      | boolean
+      | {
+          open?: boolean;
+          onOpenChange?: (open: boolean, prevOpen: boolean) => void;
+          getContainer: string | HTMLElement | (() => HTMLElement);
+        };
+  }
+
+  type ImageItem = string | ImageProps;
+
+  const PreviewGroup = Image.PreviewGroup;
+
+  const props = defineProps({
+    functional: propTypes.bool,
+    imageList: {
+      type: Array as PropType<ImageItem[]>,
+    },
+  });
+
+  const getImageList = computed((): any[] => {
+    const { imageList } = props;
+    if (!imageList) {
+      return [];
+    }
+    return imageList.map((item) => {
+      if (isString(item)) {
+        return {
+          src: item,
+          placeholder: false,
+        };
+      }
+      return item;
+    });
+  });
+</script>
+<style lang="less">
+  .jeesite-image-preview {
+    .ant-image {
+      margin-right: 10px;
+    }
+
+    .ant-image-preview-operations {
+      background-color: rgb(0 0 0 / 40%);
+    }
+  }
+</style>

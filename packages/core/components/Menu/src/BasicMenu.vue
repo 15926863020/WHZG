@@ -1,0 +1,157 @@
+<template>
+  <Menu
+    :selectedKeys="menuState.selectedKeys"
+    :defaultSelectedKeys="menuState.defaultSelectedKeys"
+    :mode="mode"
+    :openKeys="getOpenKeys"
+    :inlineIndent="inlineIndent"
+    :theme="theme"
+    @open-change="handleOpenChange"
+    :class="getMenuClass"
+    @click="handleMenuClick"
+    :subMenuOpenDelay="0.2"
+    v-bind="getInlineCollapseOptions"
+  >
+    <slot name="menuBefore"></slot>
+    <template v-for="item in items" :key="item.path">
+      <BasicSubMenuItem :item="item" :theme="theme" :isHorizontal="isHorizontal" />
+    </template>
+    <slot name="menuAfter"></slot>
+  </Menu>
+</template>
+<script lang="ts" setup name="BasicMenu">
+  import type { MenuState } from './types';
+  import { computed, reactive, ref, toRefs, unref, watch } from 'vue';
+  import { Menu } from 'antdv-next';
+  import BasicSubMenuItem from './components/BasicSubMenuItem.vue';
+  import { MenuModeEnum, MenuTypeEnum } from '@jeesite/core/enums/menuEnum';
+  import { useOpenKeys } from './useOpenKeys';
+  import { RouteLocationNormalizedLoaded, useRouter } from 'vue-router';
+  import { isFunction } from '@jeesite/core/utils/is';
+  import { basicProps } from './props';
+  import { useMenuSetting } from '@jeesite/core/hooks/setting/useMenuSetting';
+  import { REDIRECT_NAME } from '@jeesite/core/router/constant';
+  import { getCurrentParentPath } from '@jeesite/core/router/menus';
+  import { listenerRouteChange } from '@jeesite/core/logics/mitt/routeChange';
+  import { getAllParentPath } from '@jeesite/core/router/helper/menuHelper';
+
+  const props = defineProps(basicProps);
+  const emit = defineEmits(['menuClick']);
+
+  const isClickGo = ref(false);
+  // const currentActiveMenu = ref('');
+
+  const menuState = reactive<MenuState>({
+    defaultSelectedKeys: [],
+    openKeys: [],
+    selectedKeys: [],
+    collapsedOpenKeys: [],
+  });
+
+  const { items, mode, accordion } = toRefs(props);
+
+  const { getCollapsed, getTopMenuAlign, getSplit } = useMenuSetting();
+
+  const { currentRoute } = useRouter();
+
+  const { handleOpenChange, setOpenKeys, getOpenKeys } = useOpenKeys(menuState, items, mode as any, accordion);
+
+  const getIsTopMenu = computed(() => {
+    const { type, mode } = props;
+
+    return (
+      (type === MenuTypeEnum.TOP_MENU && mode === MenuModeEnum.HORIZONTAL) || (props.isHorizontal && unref(getSplit))
+    );
+  });
+
+  const getMenuClass = computed(() => {
+    const align = props.isHorizontal && unref(getSplit) ? 'start' : unref(getTopMenuAlign);
+    return [
+      'jeesite-basic-menu',
+      `justify-${align}`,
+      {
+        ['jeesite-basic-menu__second']: !props.isHorizontal && unref(getSplit),
+        ['jeesite-basic-menu__sidebar-hor']: unref(getIsTopMenu),
+      },
+    ];
+  });
+
+  const getInlineCollapseOptions = computed(() => {
+    const isInline = props.mode === MenuModeEnum.INLINE;
+
+    const inlineCollapseOptions: { inlineCollapsed?: boolean } = {};
+    if (isInline) {
+      inlineCollapseOptions.inlineCollapsed = props.mixSider ? false : unref(getCollapsed);
+    }
+    return inlineCollapseOptions;
+  });
+
+  !props.mixSider &&
+    watch(
+      () => props.items,
+      () => {
+        handleMenuChange();
+      },
+    );
+
+  listenerRouteChange((route) => {
+    if (route.name === REDIRECT_NAME) return;
+    // currentActiveMenu.value = route.meta?.currentActiveMenu as string;
+    // if (unref(currentActiveMenu)) {
+    //   menuState.selectedKeys = [unref(currentActiveMenu)];
+    //   setOpenKeys(unref(currentActiveMenu));
+    // }
+    handleMenuChange(route);
+  });
+
+  async function handleMenuChange(route?: RouteLocationNormalizedLoaded) {
+    if (unref(isClickGo)) {
+      isClickGo.value = false;
+      return;
+    }
+    // const path = (route || unref(currentRoute)).path;
+    const currRoute = route || unref(currentRoute);
+    const path = (currRoute.meta?.currentActiveMenu as string) || currRoute.path;
+
+    await setOpenKeys(path);
+
+    if (menuState.openKeys.length > 0) {
+      menuState.selectedKeys = menuState.openKeys;
+    } else {
+      if (props.isHorizontal && unref(getSplit)) {
+        const parentPath = await getCurrentParentPath(path);
+        menuState.selectedKeys = [parentPath];
+      } else {
+        menuState.selectedKeys = getAllParentPath(props.items, path);
+      }
+    }
+  }
+
+  async function handleMenuClick(e) {
+    // 如果 e 是原生事件，说明是第一次调用，跳过
+    // 只有当 e 是 MenuInfo 对象时才处理
+    if (e && !e.key && !e.keyPath) {
+      return;
+    }
+    const { key } = e;
+    const { beforeClickFn } = props;
+    if (beforeClickFn && isFunction(beforeClickFn)) {
+      const flag = await beforeClickFn(key as string);
+      if (!flag) return;
+    }
+    emit('menuClick', key);
+
+    isClickGo.value = true;
+
+    await setOpenKeys(key as string);
+
+    if (menuState.openKeys.length > 0) {
+      menuState.selectedKeys = menuState.openKeys;
+    } else {
+      menuState.selectedKeys = [key as string];
+    }
+  }
+</script>
+<style lang="less">
+  @import './index.less';
+</style>

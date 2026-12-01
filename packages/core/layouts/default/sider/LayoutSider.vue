@@ -1,0 +1,149 @@
+<template>
+  <div v-if="getMenuFixed && !getIsMobile" :style="getHiddenDomStyle" v-show="showClassSideBarRef"></div>
+  <Sider
+    v-show="showClassSideBarRef"
+    ref="sideRef"
+    breakpoint="lg"
+    collapsible
+    :class="getSiderClass"
+    :width="getMenuWidth"
+    :collapsed="getCollapsed"
+    :collapsedWidth="getCollapsedWidth"
+    :theme="getMenuTheme"
+    @breakpoint="onBreakpointChange"
+    :trigger="getTrigger"
+    v-bind="getTriggerAttr"
+  >
+    <template #trigger v-if="getShowTrigger">
+      <LayoutTrigger />
+    </template>
+    <LayoutMenu :theme="getMenuTheme" :menuMode="getMode" :splitType="getSplitType" />
+    <DragBar ref="dragBarRef" />
+  </Sider>
+</template>
+<script lang="ts" setup name="LayoutSideBar">
+  import { computed, ref, unref, CSSProperties, h, shallowRef } from 'vue';
+
+  import { LayoutSider } from 'antdv-next';
+  import LayoutMenu from '../menu/index.vue';
+  import LayoutTrigger from '@jeesite/core/layouts/default/trigger/index.vue';
+
+  import { MenuModeEnum, MenuSplitTyeEnum } from '@jeesite/core/enums/menuEnum';
+
+  import { useMenuSetting } from '@jeesite/core/hooks/setting/useMenuSetting';
+  import { useTrigger, useDragLine, useSiderEvent } from './useLayoutSider';
+  import { useAppInject } from '@jeesite/core/hooks/web/useAppInject';
+
+  import DragBar from './DragBar.vue';
+
+  const Sider = LayoutSider;
+
+  const dragBarRef = shallowRef<ElRef>(null);
+  const sideRef = shallowRef<ElRef>(null);
+
+  const {
+    getCollapsed,
+    getMenuWidth,
+    getSplit,
+    getMenuTheme,
+    getRealWidth,
+    getMenuHidden,
+    getMenuFixed,
+    getIsMixMode,
+    toggleCollapsed,
+  } = useMenuSetting();
+
+  const { getIsMobile } = useAppInject();
+
+  const { getTriggerAttr, getShowTrigger } = useTrigger(getIsMobile);
+
+  useDragLine(sideRef, dragBarRef);
+
+  const { getCollapsedWidth, onBreakpointChange } = useSiderEvent();
+
+  const getMode = computed(() => {
+    return unref(getSplit) ? MenuModeEnum.INLINE : null;
+  });
+
+  const getSplitType = computed(() => {
+    return unref(getSplit) ? MenuSplitTyeEnum.LEFT : MenuSplitTyeEnum.NONE;
+  });
+
+  const showClassSideBarRef = computed(() => {
+    return unref(getSplit) ? !unref(getMenuHidden) : true;
+  });
+
+  const getSiderClass = computed(() => {
+    return [
+      'jeesite-layout-sideBar',
+      {
+        ['jeesite-layout-sideBar--fixed']: unref(getMenuFixed),
+        ['jeesite-layout-sideBar--mix']: unref(getIsMixMode) && !unref(getIsMobile),
+      },
+    ];
+  });
+
+  const getHiddenDomStyle = computed((): CSSProperties => {
+    const width = `${unref(getRealWidth)}px`;
+    return {
+      width: width,
+      overflow: 'hidden',
+      flex: `0 0 ${width}`,
+      maxWidth: width,
+      minWidth: width,
+      transition: 'all 0.2s',
+    };
+  });
+
+  // 在此处使用计算量可能会导致sider异常
+  // antdv 更新后，如果trigger插槽可用，则此处代码可废弃
+  const getTrigger = h(LayoutTrigger);
+</script>
+<style lang="less">
+  .ant-layout .ant-layout-sider.jeesite-layout-sideBar {
+    z-index: @layout-sider-fixed-z-index;
+
+    &--fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+    }
+
+    &--mix {
+      top: @header-height;
+      height: calc(100% - @header-height);
+    }
+
+    &.ant-layout-sider-dark {
+      background-color: @sider-dark-bg-color;
+
+      .ant-layout-sider-trigger {
+        color: darken(@white, 25%);
+        background-color: @trigger-dark-bg-color;
+
+        &:hover {
+          color: @white;
+          background-color: @trigger-dark-hover-bg-color;
+        }
+      }
+    }
+
+    &:not(.ant-layout-sider-dark) {
+      .ant-layout-sider-trigger {
+        color: @text-color-base;
+        border-top: 1px solid @header-light-bottom-border-color;
+      }
+    }
+
+    .ant-layout-sider-zero-width-trigger {
+      top: 40%;
+      z-index: 10;
+    }
+
+    & .ant-layout-sider-trigger {
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+</style>

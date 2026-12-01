@@ -1,0 +1,80 @@
+{
+  "name": "@jeesite/vite",
+  "version": "5.19.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stub": "pnpm unbuild --stub",
+    "type:check": "vue-tsc --noEmit --skipLibCheck",
+    "uninstall": "rimraf node_modules",
+    "update:lock": "pnpm update",
+    "update:ncu": "ncu -u"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "typings": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./config/getEnvConfigName": {
+      "import": "./config/getEnvConfigName.ts",
+      "types": "./config/getEnvConfigName.ts"
+    },
+    "./theme/themeConfig": {
+      "import": "./theme/themeConfig.ts",
+      "types": "./theme/themeConfig.ts"
+    },
+    "./theme/client/client": {
+      "import": "./theme/client/client.ts",
+      "types": "./theme/client/client.ts"
+    },
+    "./theme/client/colorUtils": {
+      "import": "./theme/client/colorUtils.ts",
+      "types": "./theme/client/colorUtils.ts"
+    },
+    "./dist/*": "./dist/*"
+  },
+  "dependencies": {
+    "@ant-design/colors": "8.0.1",
+    "picocolors": "1.1.1",
+    "tinycolor2": "1.6.0",
+    "clean-css": "5.3.3"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "11.0.4",
+    "@types/less": "3.0.8",
+    "@types/tinycolor2": "1.4.6",
+    "@vitejs/plugin-legacy": "8.2.3",
+    "@vitejs/plugin-vue": "6.0.8",
+    "@vitejs/plugin-vue-jsx": "5.1.6",
+    "dotenv": "17.4.2",
+    "esbuild": "0.28.2",
+    "fs-extra": "11.4.0",
+    "pkg-types": "2.3.1",
+    "rollup-plugin-visualizer": "7.0.1",
+    "unbuild": "3.6.1",
+    "unocss": "66.7.5",
+    "vite-plugin-compression": "0.5.1",
+    "vite-plugin-html": "3.2.2",
+    "vite-plugin-mkcert": "2.1.0",
+    "vite-plugin-vue-setup-extend": "0.4.0"
+  },
+  "homepage": "https://jeesite.com",
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/thinkgem/jeesite-vue.git"
+  },
+  "bugs": {
+    "url": "https://gitee.com/thinkgem/jeesite-vue/issues"
+  },
+  "author": {
+    "name": "ThinkGem",
+    "email": "thinkgem@163.com",
+    "url": "https://gitee.com/thinkgem"
+  }
+}

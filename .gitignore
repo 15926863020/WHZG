@@ -1,0 +1,52 @@
+node_modules
+Thumbs.db
+.DS_Store
+.vercel
+.turbo
+.cache
+dist
+upgrade
+skills-lock.json
+
+# Test files
+tests/server/static
+tests/server/static/upload
+coverage
+
+# Local files
+.local
+.env.local
+.env.*.local
+.eslintcache
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+vite.config.ts.timestamp*
+
+# IDE files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.iml
+.pnpm-store
+.vscode
+
+# AI agents
+.agents
+.claude
+.codebuddy
+.codegraph
+.codex
+.comate
+.copilot
+.cursor
+.trae
+.windsurf
+.freebuff
+.arts

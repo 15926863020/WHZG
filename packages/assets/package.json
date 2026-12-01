@@ -1,0 +1,24 @@
+{
+  "name": "@jeesite/assets",
+  "version": "5.19.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "uninstall": "rimraf node_modules",
+    "update:lock": "pnpm update",
+    "update:ncu": "ncu -u"
+  },
+  "homepage": "https://jeesite.com",
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/thinkgem/jeesite-vue.git"
+  },
+  "bugs": {
+    "url": "https://gitee.com/thinkgem/jeesite-vue/issues"
+  },
+  "author": {
+    "name": "ThinkGem",
+    "email": "thinkgem@163.com",
+    "url": "https://gitee.com/thinkgem"
+  }
+}

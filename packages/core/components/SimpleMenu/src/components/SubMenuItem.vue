@@ -1,0 +1,291 @@
+<template>
+  <li :class="getClass">
+    <template v-if="!getCollapse">
+      <div class="jeesite-menu-submenu-title" @click.stop="handleClick" :style="getItemStyle">
+        <slot name="title"></slot>
+        <Icon icon="i-eva:arrow-ios-downward-outline" :size="14" class="jeesite-menu-submenu-title-icon" />
+      </div>
+      <CollapseTransition>
+        <ul class="jeesite-menu" v-show="opened">
+          <slot></slot>
+        </ul>
+      </CollapseTransition>
+    </template>
+
+    <Popover
+      placement="right"
+      :classes="{ container: 'jeesite-menu-popover' }"
+      v-else
+      :open="getIsOpend"
+      @open-change="handleOpenChange"
+      :overlayStyle="getOverlayStyle"
+      :align="{ offset: [0, 0] }"
+    >
+      <div :class="getSubClass" v-bind="getEvents(false)">
+        <div
+          :class="[
+            {
+              ['jeesite-menu-submenu-popup']: !getParentSubMenu,
+              ['jeesite-menu-submenu-collapsed-show-tit']: collapsedShowTitle,
+            },
+          ]"
+        >
+          <slot name="title"></slot>
+        </div>
+        <Icon
+          v-if="getParentSubMenu"
+          icon="i-eva:arrow-ios-downward-outline"
+          :size="14"
+          class="jeesite-menu-submenu-title-icon"
+        />
+      </div>
+      <!-- eslint-disable-next-line -->
+      <template #content v-show="opened">
+        <div v-bind="getEvents(true)">
+          <ul :class="['jeesite-menu', `jeesite-menu-${getTheme}`, 'jeesite-menu-popup']">
+            <slot></slot>
+          </ul>
+        </div>
+      </template>
+    </Popover>
+  </li>
+</template>
+
+<script lang="ts" setup name="SubMenu">
+  import type { CSSProperties, PropType } from 'vue';
+  import type { SubMenuProvider } from './types';
+  import { computed, unref, getCurrentInstance, toRefs, reactive, provide, onBeforeMount, inject } from 'vue';
+  import { propTypes } from '@jeesite/core/utils/propTypes';
+  import { useMenuItem } from './useMenu';
+  import { useSimpleRootMenuContext } from './useSimpleMenuContext';
+  import { CollapseTransition } from '@jeesite/core/components/Transition';
+  import { Icon } from '@jeesite/core/components/Icon';
+  import { Popover } from 'antdv-next';
+  import { isBoolean, isObject } from '@jeesite/core/utils/is';
+  import { mitt } from '@jeesite/core/utils/mitt';
+
+  const DELAY = 200;
+
+  const props = defineProps({
+    name: {
+      type: [String, Number] as PropType<string | number>,
+      required: true,
+    },
+    disabled: propTypes.bool,
+    collapsedShowTitle: propTypes.bool,
+  });
+
+  const instance = getCurrentInstance();
+
+  const state = reactive({
+    active: false,
+    opened: false,
+  });
+
+  const data = reactive({
+    timeout: null as TimeoutHandle | null,
+    mouseInChild: false,
+    isChild: false,
+  });
+
+  const { opened, active } = toRefs(state);
+  const { mouseInChild, isChild: dataIsChild, timeout: dataTimeout } = toRefs(data);
+
+  const { getParentSubMenu, getItemStyle, getParentMenu, getParentList } = useMenuItem(instance);
+
+  const subMenuEmitter = mitt();
+
+  const { rootMenuEmitter } = useSimpleRootMenuContext();
+
+  const {
+    addSubMenu: parentAddSubmenu,
+    removeSubMenu: parentRemoveSubmenu,
+    removeAll: parentRemoveAll,
+    getOpenNames: parentGetOpenNames,
+    isRemoveAllPopup,
+    sliceIndex,
+    level,
+    props: rootProps,
+    handleMouseleave: parentHandleMouseleave,
+  } = inject<SubMenuProvider>(`subMenu:${getParentMenu.value?.uid}`)!;
+
+  const getClass = computed(() => {
+    return [
+      'jeesite-menu-submenu',
+      {
+        ['jeesite-menu-item-active']: state.active,
+        ['jeesite-menu-opened']: state.opened,
+        ['jeesite-menu-submenu-disabled']: props.disabled,
+        ['jeesite-menu-submenu-has-parent-submenu']: unref(getParentSubMenu),
+        ['jeesite-menu-child-item-active']: state.active,
+      },
+    ];
+  });
+
+  const getAccordion = computed(() => rootProps.accordion);
+  const getCollapse = computed(() => rootProps.collapse);
+  const getTheme = computed(() => rootProps.theme);
+
+  const getOverlayStyle = computed((): CSSProperties => {
+    return {
+      minWidth: '200px',
+    };
+  });
+
+  const getIsOpend = computed(() => {
+    const name = props.name;
+    if (unref(getCollapse)) {
+      return parentGetOpenNames().includes(name as string);
+    }
+    return state.opened;
+  });
+
+  const getSubClass = computed(() => {
+    const isActive = rootProps.activeSubMenuNames.includes(props.name as string);
+    return [
+      'jeesite-menu-submenu-title',
+      {
+        ['jeesite-menu-submenu-active']: isActive,
+        ['jeesite-menu-submenu-active-border']: isActive && level === 0,
+        ['jeesite-menu-submenu-collapse']: unref(getCollapse) && level === 0,
+      },
+    ];
+  });
+
+  function getEvents(deep: boolean) {
+    if (!unref(getCollapse)) {
+      return {};
+    }
+    return {
+      onMouseenter: handleMouseenter,
+      onMouseleave: () => handleMouseleave(deep),
+    };
+  }
+
+  function handleClick() {
+    const { disabled } = props;
+    if (disabled || unref(getCollapse)) return;
+    const openedState = state.opened;
+
+    if (unref(getAccordion)) {
+      const { uidList } = getParentList();
+      rootMenuEmitter.emit('on-update-opened', {
+        opend: false,
+        parent: instance?.parent,
+        uidList: uidList,
+      });
+    } else {
+      rootMenuEmitter.emit('open-name-change', {
+        name: props.name,
+        opened: !openedState,
+      });
+    }
+    state.opened = !openedState;
+  }
+
+  function handleMouseenter() {
+    const disabled = props.disabled;
+    if (disabled) return;
+
+    subMenuEmitter.emit('submenu:mouse-enter-child');
+
+    const index = parentGetOpenNames().findIndex((item) => item === props.name);
+
+    sliceIndex(index);
+
+    const isRoot = level === 0 && parentGetOpenNames().length === 2;
+    if (isRoot) {
+      parentRemoveAll();
+    }
+    data.isChild = parentGetOpenNames().includes(props.name as string);
+    clearTimeout(data.timeout!);
+    data.timeout = setTimeout(() => {
+      parentAddSubmenu(props.name as string);
+    }, DELAY);
+  }
+
+  function handleMouseleave(deepDispatch = false) {
+    const parentName = getParentMenu.value?.props.name;
+    if (!parentName) {
+      isRemoveAllPopup.value = true;
+    }
+
+    if (parentGetOpenNames().slice(-1)[0] === props.name) {
+      data.isChild = false;
+    }
+
+    subMenuEmitter.emit('submenu:mouse-leave-child');
+    if (data.timeout) {
+      clearTimeout(data.timeout!);
+      data.timeout = setTimeout(() => {
+        if (isRemoveAllPopup.value) {
+          parentRemoveAll();
+        } else if (!data.mouseInChild) {
+          parentRemoveSubmenu(props.name as string);
+        }
+      }, DELAY);
+    }
+    if (deepDispatch) {
+      if (getParentSubMenu.value) {
+        parentHandleMouseleave?.(true);
+      }
+    }
+  }
+
+  onBeforeMount(() => {
+    subMenuEmitter.on('submenu:mouse-enter-child', () => {
+      data.mouseInChild = true;
+      isRemoveAllPopup.value = false;
+      clearTimeout(data.timeout!);
+    });
+    subMenuEmitter.on('submenu:mouse-leave-child', () => {
+      if (data.isChild) return;
+      data.mouseInChild = false;
+      clearTimeout(data.timeout!);
+    });
+
+    rootMenuEmitter.on('on-update-opened', (eventData: boolean | (string | number)[] | Recordable) => {
+      if (unref(getCollapse)) return;
+      if (isBoolean(eventData)) {
+        state.opened = eventData;
+        return;
+      }
+      if (isObject(eventData) && rootProps.accordion) {
+        const { opend, parent, uidList } = eventData as Recordable;
+        if (parent === instance?.parent) {
+          state.opened = opend;
+        } else if (!uidList.includes(instance?.uid)) {
+          state.opened = false;
+        }
+        return;
+      }
+
+      if (props.name && Array.isArray(eventData)) {
+        state.opened = (eventData as (string | number)[]).includes(props.name);
+      }
+    });
+
+    rootMenuEmitter.on('on-update-active-name:submenu', (eventData: number[]) => {
+      if (instance?.uid) {
+        state.active = eventData.includes(instance?.uid);
+      }
+    });
+  });
+
+  function handleOpenChange(open: boolean) {
+    state.opened = open;
+  }
+
+  // provide
+  provide<SubMenuProvider>(`subMenu:${instance?.uid}`, {
+    addSubMenu: parentAddSubmenu,
+    removeSubMenu: parentRemoveSubmenu,
+    getOpenNames: parentGetOpenNames,
+    removeAll: parentRemoveAll,
+    isRemoveAllPopup,
+    sliceIndex,
+    level: level + 1,
+    handleMouseleave,
+    props: rootProps,
+  });
+</script>

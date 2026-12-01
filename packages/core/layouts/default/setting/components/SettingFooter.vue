@@ -1,0 +1,82 @@
+<template>
+  <div class="jeesite-setting-footer">
+    <a-button type="primary" block @click="handleCopy">
+      <CopyOutlined class="mr-2" />
+      {{ t('layout.setting.copyBtn') }}
+    </a-button>
+
+    <!-- <a-button color="warning" block @click="handleResetSetting" class="mt-3">
+      <RedoOutlined class="mr-2" />
+      {{ t('common.resetText') }}
+    </a-button> -->
+
+    <a-button color="error" block @click="handleClearAndRedo" class="mb-2 mt-3">
+      <RedoOutlined class="mr-2" />
+      {{ t('layout.setting.clearBtn') }}
+    </a-button>
+  </div>
+</template>
+<script lang="ts" setup name="SettingFooter">
+  import { unref } from 'vue';
+
+  import { CopyOutlined, RedoOutlined } from '@antdv-next/icons';
+
+  import { useAppStore } from '@jeesite/core/store/modules/app';
+  // import { usePermissionStore } from '@jeesite/core/store/modules/permission';
+  // import { useMultipleTabStore } from '@jeesite/core/store/modules/multipleTab';
+  // import { useUserStore } from '@jeesite/core/store/modules/user';
+
+  import { useI18n } from '@jeesite/core/hooks/web/useI18n';
+  import { useMessage } from '@jeesite/core/hooks/web/useMessage';
+  import { useCopyToClipboard } from '@jeesite/core/hooks/web/useCopyToClipboard';
+
+  import { updateColorWeak } from '@jeesite/core/logics/theme/updateColorWeak';
+  import { updateGrayMode } from '@jeesite/core/logics/theme/updateGrayMode';
+  import { Persistent } from '@jeesite/core/utils/cache/persistent';
+  import defaultSetting from '@jeesite/core/settings/projectSetting';
+
+  // const permissionStore = usePermissionStore();
+  const { t } = useI18n();
+  const { createSuccessModal, createMessage } = useMessage();
+  // const tabStore = useMultipleTabStore();
+  // const userStore = useUserStore();
+  const appStore = useAppStore();
+
+  function handleCopy() {
+    const { isSuccessRef } = useCopyToClipboard(JSON.stringify(unref(appStore.getProjectConfig), null, 2));
+    unref(isSuccessRef) &&
+      createSuccessModal({
+        title: t('layout.setting.operatingTitle'),
+        content: t('layout.setting.operatingContent'),
+      });
+  }
+  function handleResetSetting() {
+    try {
+      appStore.setProjectConfig(defaultSetting);
+      const { colorWeak, grayMode } = defaultSetting;
+      // updateTheme(themeColor);
+      updateColorWeak(colorWeak);
+      updateGrayMode(grayMode);
+      createMessage.success(t('layout.setting.resetSuccess'));
+    } catch (error: any) {
+      createMessage.error(error);
+    }
+    location.reload();
+  }
+
+  function handleClearAndRedo() {
+    Persistent.clearAll(true);
+    // appStore.resetAllState();
+    // tabStore.resetState();
+    // permissionStore.resetState();
+    // userStore.resetState();
+    location.reload();
+  }
+</script>
+<style lang="less">
+  .jeesite-setting-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+</style>
