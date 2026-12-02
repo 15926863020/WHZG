@@ -373,5 +373,6 @@ export async function mockRequest<T>(method: string, path: string, payload: Requ
   }
 
   console.warn(`[mock] 未定义的接口：${key}`)
-  return null as T
+  // 不能返回 null：transformRequestHook 会解构 `{ sessionid, result, message }` 而崩
+  return { result: 'true', message: 'ok' } as T
 }

@@ -47,7 +47,8 @@ export const mockAdapter: AxiosAdapter = async (config) => {
       params: { ...parseQuery(fullUrl), ...((config.params ?? {}) as Record<string, unknown>) },
       body: parseBody(config.data),
     });
-    return respond(config, data);
+    // 兜底：任何 handler 返回空值都不得让响应体为 null（transformRequestHook 会解构响应体）
+    return respond(config, data ?? { result: 'true', message: 'ok' });
   }
 
   const handler = authMockHandlers[`${method} ${path}`];
