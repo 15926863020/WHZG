@@ -1,9 +1,11 @@
 /**
  * 门户菜单种子 → JeeSite 路由树。
- * 数据源：packages/core/portal/menu-seed.json（逐项抄自 web/src/router/menu.ts，
- * 已剔除「我的待办」「待阅详情」两项，补入 /profile）。
+ * 数据源：packages/core/portal/menu-seed.json，两层结构：
+ * 门户 / 管理端 / 用户认证 三个分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
+ * 组内 39 个末级页面（与 web/src/router/menu.ts 逐项对应，
+ * 已剔除「我的待办」「待阅详情」，补入 /profile）。
  * 仅用于 mock：GET /a/menuRoute 返回 MENU_TREE，由 permission store 走
- * transformObjToRoute → transformRouteToMenu 建路由与侧边栏。
+ * transformObjToRoute → transformRouteToMenu 建路由与菜单。
  */
 import type { AppRouteRecordRaw } from '@jeesite/core/router/types';
 
@@ -21,11 +23,14 @@ export interface SeedItem {
   menuRemarks: string;
   menuUrl: string;
   menuTarget: string;
+  /** 分组节点专用：点一级菜单时落到组内首页，避免停留在空白的分组根路径 */
+  redirect?: string;
+  children?: SeedItem[];
 }
 
-const items = seed as SeedItem[];
+const groups = seed as SeedItem[];
 
-export const MENU_TREE: AppRouteRecordRaw[] = items.map((i) => {
+function seedToRoute(i: SeedItem): AppRouteRecordRaw {
   const meta: Record<string, unknown> = {
     title: i.menuName,
     icon: i.menuIcon,
@@ -33,13 +38,21 @@ export const MENU_TREE: AppRouteRecordRaw[] = items.map((i) => {
   };
   if (i.hidden) meta.hideMenu = true;
   if (i.menuUrl) meta.frameSrc = i.menuUrl;
-  return {
+  const route: Record<string, unknown> = {
     path: i.menuHref,
     name: i.menuHref.replace(/[/:]/g, '-').replace(/^-/, ''),
     component: i.component,
     meta,
   };
-}) as unknown as AppRouteRecordRaw[];
+  if (i.children?.length) route.children = i.children.map(seedToRoute);
+  if (i.redirect) route.redirect = i.redirect;
+  return route as unknown as AppRouteRecordRaw;
+}
+
+export const MENU_TREE: AppRouteRecordRaw[] = groups.map(seedToRoute);
+
+/** 摊平后的 39 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
+const LEAVES: SeedItem[] = groups.flatMap((g) => (g.children?.length ? g.children : [g]));
 
 /** 门户原分层 → JeeSite 角色编码对应关系（仅作实现参考，真实授权在角色体系里配） */
 const LAYER_MAP: Record<SeedRole, string[]> = {
@@ -49,7 +62,7 @@ const LAYER_MAP: Record<SeedRole, string[]> = {
 };
 
 function hrefsFor(role: string) {
-  return items.filter((i) => LAYER_MAP[i.roles].includes(role)).map((i) => i.menuHref);
+  return LEAVES.filter((i) => LAYER_MAP[i.roles].includes(role)).map((i) => i.menuHref);
 }
 
 export const MENU_VISIBILITY: Record<string, string[]> = {

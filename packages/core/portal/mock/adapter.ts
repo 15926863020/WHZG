@@ -55,6 +55,15 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     return respond(config, handler(config));
   }
 
+  // 外壳初始化接口：字典数据调用方按数组消费，其余（如 switchSkin）只需 result/message
+  if (path.startsWith('/a/sys/dictData/')) {
+    return respond(config, []);
+  }
+  if (path.startsWith('/a/switchSkin/')) {
+    return respond(config, { result: 'true', message: 'ok' });
+  }
+
   console.warn('[mock] 未登记的接口：', method, path);
-  return respond(config, null);
+  // 不能返回 null：transformRequestHook 会解构 `{ sessionid, result, message }` 而崩
+  return respond(config, { result: 'true', message: 'ok' });
 };

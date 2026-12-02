@@ -1,6 +1,7 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 
 import { MENU_TREE } from '@jeesite/core/portal/menu-seed';
+import { getToken } from '@jeesite/core/utils/auth';
 
 /** `/a/login`、`/a/index` 共用的登录态返回体（结构与 JeeSite 后端一致） */
 export const mockLoginResult = {
@@ -39,11 +40,38 @@ export const mockLoginResult = {
   },
 };
 
+/** 未登录时的 `/a/index` 返回：不带 sessionid / user，仅提供登录页所需的页面配置 */
+export const mockGuestResult = {
+  result: 'false',
+  message: '',
+  isValidCodeLogin: false,
+  demoMode: mockLoginResult.demoMode,
+  useCorpModel: mockLoginResult.useCorpModel,
+  modifyPasswordTip: '',
+  modifyPasswordMsg: '',
+  msgEnabled: false,
+  sysCode: mockLoginResult.sysCode,
+  roleCode: '',
+  postCode: '',
+  title: mockLoginResult.title,
+  company: mockLoginResult.company,
+  version: mockLoginResult.version,
+  year: mockLoginResult.year,
+  postRolePermi: false,
+  switchOffice: false,
+  officeCode: '',
+  officeName: '',
+};
+
 export const authMockHandlers: Record<string, (config: InternalAxiosRequestConfig) => unknown> = {
   'POST /a/login': () => mockLoginResult,
-  'GET /a/index': () => mockLoginResult,
+  // LoginForm.onMounted 会先请求 /a/index 探测登录态：未登录时不能返回 result:'true'，
+  // 否则登录页会被自动登录短路；同时要带上页面配置字段供 initPageCache 使用
+  'GET /a/index': () => (getToken() ? mockLoginResult : mockGuestResult),
   'GET /a/authInfo': () => ({ stringPermissions: [], roles: ['portal_user'] }),
   'GET /a/logout': () => ({ result: 'true', message: 'ok' }),
   // 菜单由种子给定，不按角色过滤：菜单可见性由前端菜单渲染层与 JeeSite 角色体系共同约束
-  'GET /a/menuRoute': () => MENU_TREE,
+  // 必须返回副本：transformObjToRoute 会就地改写 component（字符串 → 组件），
+  // 复用同一份 MENU_TREE 会在第二次建路由时抛 component.toUpperCase is not a function
+  'GET /a/menuRoute': () => JSON.parse(JSON.stringify(MENU_TREE)),
 };
