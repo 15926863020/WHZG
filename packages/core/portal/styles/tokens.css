@@ -1,0 +1,97 @@
+/* 设计令牌 v2 —— 政务数字平台：中性底色 + 沉静蓝主色，强调层级与秩序 */
+.portal-scope {
+  /* 品牌色阶 */
+  --brand-900: #0a2a66;
+  --brand-800: #103a8c;
+  --brand-700: #15429e;
+  --brand-600: #1d5bd6;
+  --brand: #1a75ff;
+  --brand-500: #1a75ff;
+  --brand-400: #6a97ee;
+  --brand-300: #a7c2f7;
+  --brand-200: #cbddfb;
+  --brand-100: #e3ecfd;
+  --brand-50: #f1f5fe;
+
+  /* 文字层级：偏蓝的政务深墨色，与浅蓝底更协调 */
+  --ink-1: #0f294a;
+  --ink-2: #41587a;
+  --ink-3: #6b7f9c;
+  --ink-4: #93a5bc;
+
+  /* 面与线 */
+  --surface: #ffffff;
+  --surface-2: #f8fbff;
+  --surface-3: #f1f6fd;
+  --bg-page: #eff4fb;
+  --bg-page-2: #eaf1fb;
+  --line: #e5edf9;
+  --line-soft: #eef4fc;
+
+  /* 业务语义色 */
+  --urban: #2a6be8;
+  --urban-soft: #e3ecfd;
+  --works: #0f9d6b;
+  --works-soft: #e6f6ef;
+  --house: #b3781a;
+  --house-soft: #fbf1de;
+  --violet: #6c5ce0;
+  --violet-soft: #efedfc;
+  --ok: #0f9d6b;
+  --warn: #d97706;
+  --danger: #d64545;
+  --danger-soft: #fcecec;
+  --info: #1d5bd6;
+  --info-soft: #eaf1fd;
+
+  /* 圆角 */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* 阴影：整体压轻，靠描边与留白分层 */
+  --sh-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.03);
+  --sh-2: 0 4px 16px -4px rgba(16, 24, 40, 0.1);
+  --sh-3: 0 24px 48px -12px rgba(16, 24, 40, 0.18);
+
+  /* 焦点 */
+  --ring: 0 0 0 3px rgba(42, 107, 232, 0.16);
+
+  /* 字号阶梯（8pt 栅格） */
+  --fs-display: 28px;
+  --fs-h1: 24px;
+  --fs-h2: 18px;
+  --fs-h3: 15px;
+  --fs-body: 14px;
+  --fs-sm: 13px;
+  --fs-xs: 12px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* 骨架尺寸 */
+  --h-header: 68px;
+  --w-side: 240px;
+  --w-tree: 248px;
+  --w-page: 1680px;
+
+  /* 面板 chrome：浅色大屏的「描边 + 角标 + 极轻投影」语言 */
+  --panel-bg: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  --panel-shadow: 0 14px 34px -26px rgba(24, 71, 148, 0.55), inset 0 1px 0 #fff;
+  --accent-ink: #1c56c9;
+  --accent-soft: #e8f0ff;
+
+  /* 语义别名：只给新写代码用，原名保持不变 */
+  --portal-brand: var(--brand);
+  --portal-line: var(--line);
+  --portal-ink-1: var(--ink-1);
+  --portal-surface: var(--surface);
+}

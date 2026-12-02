@@ -1,0 +1,162 @@
+.portal-scope *,
+.portal-scope *::before,
+.portal-scope *::after {
+  box-sizing: border-box;
+}
+
+.portal-scope {
+  font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-1);
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.portal-scope h1,
+.portal-scope h2,
+.portal-scope h3,
+.portal-scope h4,
+.portal-scope h5,
+.portal-scope p,
+.portal-scope ul,
+.portal-scope ol,
+.portal-scope dl,
+.portal-scope dd,
+.portal-scope figure {
+  margin: 0;
+}
+
+.portal-scope ul,
+.portal-scope ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-scope a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.portal-scope button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.portal-scope input,
+.portal-scope select,
+.portal-scope textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.portal-scope img,
+.portal-scope svg {
+  display: block;
+}
+
+.portal-scope :focus-visible {
+  outline: 2px solid var(--brand-400);
+  outline-offset: 2px;
+}
+
+/* 数字统一使用等宽字形 */
+.portal-scope .num {
+  font-family: 'DIN Alternate', Bahnschrift, 'HarmonyOS Sans SC', Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+
+/* 页面外壳：极浅的中性底色，弱化大面积蓝调 */
+.portal-scope .app-shell {
+  position: relative;
+  min-height: 100%;
+  background: transparent;
+}
+
+/* 细网格底纹：中心亮、边缘淡出，只做氛围不干扰阅读 */
+.portal-scope .app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(42, 107, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 107, 232, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(1200px 700px at 50% 32%, #000 16%, transparent 86%);
+  mask-image: radial-gradient(1200px 700px at 50% 32%, #000 16%, transparent 86%);
+}
+
+/* 细滚动条 */
+.portal-scope .scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 24, 39, 0.16) transparent;
+}
+.portal-scope .scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.portal-scope .scroll::-webkit-scrollbar-thumb {
+  border-radius: var(--r-pill);
+  background: rgba(17, 24, 39, 0.16);
+}
+.portal-scope .scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(17, 24, 39, 0.28);
+}
+.portal-scope .scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 通用文本工具 */
+.portal-scope .muted {
+  color: var(--ink-3);
+}
+.portal-scope .ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.portal-scope .clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 页面切换动画 */
+.portal-scope .fade-enter-active,
+.portal-scope .fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.portal-scope .fade-enter-from,
+.portal-scope .fade-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* 链接式按钮 */
+.portal-scope .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-600);
+  font-weight: 500;
+  font-size: 13px;
+  transition: color 0.16s ease;
+}
+.portal-scope .link-btn:hover {
+  color: var(--brand-700);
+}
+.portal-scope .link-btn.is-disabled {
+  color: var(--ink-4);
+  cursor: not-allowed;
+}

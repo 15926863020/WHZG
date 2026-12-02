@@ -6,6 +6,7 @@
 import 'virtual:uno.css';
 import 'antdv-next/dist/reset.css';
 import '@jeesite/core/design/index.less';
+import '@jeesite/core/portal/styles/index.css';
 
 import App from './App.vue';
 import { createApp } from 'vue';
