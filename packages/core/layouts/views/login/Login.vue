@@ -159,17 +159,17 @@
           }
 
           &-active {
-            color: #1a7cc5;
+            color: var(--primary-color);
 
             .ant-tabs-tab-btn {
-              color: #1a7cc5;
+              color: var(--primary-color);
               font-weight: 600;
             }
           }
         }
 
         &-ink {
-          background-color: #1a7cc5 !important;
+          background-color: var(--primary-color) !important;
           height: 2px;
         }
       }
@@ -186,14 +186,14 @@
     &-btn.ant-btn.ant-btn-primary {
       height: 40px;
       font-size: 15px;
-      background-color: #1a7cc5;
-      border-color: #1a7cc5;
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
 
       &:hover,
       &:focus,
       &:active {
-        background-color: #3d93d3;
-        border-color: #3d93d3;
+        background-color: var(--ant-color-primary-hover, var(--primary-color));
+        border-color: var(--ant-color-primary-hover, var(--primary-color));
       }
     }
 
@@ -204,11 +204,11 @@
       margin-top: 4px;
 
       .ant-btn-link {
-        color: #1a7cc5;
+        color: var(--primary-color);
         font-size: 14px;
 
         &:hover {
-          color: #3d93d3;
+          color: var(--ant-color-primary-hover, var(--primary-color));
         }
       }
     }

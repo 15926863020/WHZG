@@ -87,3 +87,20 @@ html[data-theme='dark'] {
     }
   }
 }
+
+// 门户视觉令牌
+:root {
+  --portal-bg: #eff4fb;
+  --portal-card-border: #e5edf9;
+  --portal-radius-sm: 6px;
+  --portal-radius-md: 10px;
+  --portal-radius-lg: 14px;
+}
+
+// 内容区背景（带 light 主题前缀提权，避免被组件样式覆盖）
+html[data-theme='light'] {
+  .ant-layout-content,
+  .jeesite-layout-content {
+    background: var(--portal-bg);
+  }
+}

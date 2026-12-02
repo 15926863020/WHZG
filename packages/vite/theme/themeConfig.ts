@@ -6,7 +6,7 @@
 import { generate } from '@ant-design/colors';
 // import { APP_PRESET_COLOR_LIST } from '@jeesite/core/settings/designSetting';
 
-export const primaryColor = '#2a50ec'; // APP_PRESET_COLOR_LIST[0];
+export const primaryColor = '#1A75FF'; // APP_PRESET_COLOR_LIST[0];
 export const darkPrimaryColor = '#1677ff';
 
 export const darkMode = 'light';
