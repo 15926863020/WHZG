@@ -1,5 +1,7 @@
 import type { InternalAxiosRequestConfig } from 'axios';
 
+import { MENU_TREE } from '@jeesite/core/portal/menu-seed';
+
 /** `/a/login`、`/a/index` 共用的登录态返回体（结构与 JeeSite 后端一致） */
 export const mockLoginResult = {
   result: 'true',
@@ -42,4 +44,6 @@ export const authMockHandlers: Record<string, (config: InternalAxiosRequestConfi
   'GET /a/index': () => mockLoginResult,
   'GET /a/authInfo': () => ({ stringPermissions: [], roles: ['portal_user'] }),
   'GET /a/logout': () => ({ result: 'true', message: 'ok' }),
+  // 菜单由种子给定，不按角色过滤：菜单可见性由前端菜单渲染层与 JeeSite 角色体系共同约束
+  'GET /a/menuRoute': () => MENU_TREE,
 };
