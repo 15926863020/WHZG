@@ -9,6 +9,35 @@ export interface PageResult<T> {
   total: number
 }
 
+/* ---- 门户演示账号模型（mock 数据与个人资料页共用） ---- */
+
+export type Role = 'user' | 'operator_city' | 'operator_district' | 'admin'
+
+export type DataScope = 'city' | 'district'
+
+export interface UserInfo {
+  id: string
+  account: string
+  name: string
+  role: Role
+  roleName: string
+  orgId: string
+  orgName: string
+  dataScope: DataScope
+  districtCode: string
+  districtName: string
+  title: string
+  /** 所属单位（组织树根节点） */
+  companyName?: string
+  /** 部门（用户所在组织节点） */
+  deptName?: string
+}
+
+export interface LoginResult {
+  token: string
+  userInfo: UserInfo
+}
+
 export interface WorkbenchOverview {
   /** 已授权应用数 */
   appCount: number

@@ -19,6 +19,13 @@ import { setupI18n } from '@jeesite/core/locales/setupI18n';
 import { setupRouter, router } from '@jeesite/core/router';
 import { setupRouterGuard } from '@jeesite/core/router/guard';
 import { setupStore } from '@jeesite/core/store';
+import { defHttp } from '@jeesite/core/utils/http/axios';
+import { mockAdapter } from '@jeesite/core/portal/mock/adapter';
+
+// 门户接口走 mock（登录、用户信息、菜单与 /a/portal 业务接口全部在此拦截，不访问网关）
+if (import.meta.env.VITE_USE_MOCK === 'true') {
+  defHttp.getAxios().defaults.adapter = mockAdapter;
+}
 
 async function bootstrap() {
   const app = createApp(App);
