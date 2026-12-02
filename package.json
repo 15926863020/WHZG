@@ -6,7 +6,8 @@
   "scripts": {
     "bootstrap": "pnpm install",
     "dev": "cd web && pnpm run dev",
-    "build": "turbo build --concurrency 20",
+    "build": "turbo build --concurrency 20 && node scripts/pack.mjs",
+    "pack:zip": "node scripts/pack.mjs",
     "build:test": "cd web && pnpm build:test",
     "build:tomcat": "cd web && pnpm build:tomcat",
     "build:preview": "pnpm run preview",

@@ -5,6 +5,8 @@ Thumbs.db
 .turbo
 .cache
 dist
+web/dist.zip
+web/.pack-stage
 upgrade
 skills-lock.json
 
