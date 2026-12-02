@@ -32,7 +32,7 @@
   import { BasicForm, FormSchema, useForm } from '@jeesite/core/components/Form';
   import { CollapseContainer } from '@jeesite/core/components/Container';
   import { CropperAvatar } from '@jeesite/core/components/Cropper';
-  import headerImg from '@jeesite/assets/images/header.jpg';
+  import logoIcon from '@jeesite/assets/images/logoIcon.png';
   import { useUserStore } from '@jeesite/core/store/modules/user';
   import { infoSaveBase } from '@jeesite/core/api/sys/user';
   import { userInfoApi } from '@jeesite/core/api/sys';
@@ -92,7 +92,7 @@
 
   const avatar = computed(() => {
     const { avatarUrl } = userStore.getUserInfo;
-    return avatarUrl || headerImg;
+    return avatarUrl || logoIcon;
   });
 
   function updateAvatar(source: string) {

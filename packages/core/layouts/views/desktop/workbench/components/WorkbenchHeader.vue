@@ -1,6 +1,6 @@
 <template>
   <div class="pt-2 lg:flex">
-    <Avatar :src="userinfo.avatarUrl || headerImg" :size="72" class="!mx-auto !block" />
+    <Avatar :src="userinfo.avatarUrl || logoIcon" :size="72" class="!mx-auto !block" />
     <div class="mt-2 flex flex-col justify-center md:ml-6 md:mt-0">
       <h1 class="text-md md:text-lg">早安, {{ userinfo.userName }}, 开始您一天的工作吧！</h1>
       <span class="text-secondary"> 今日晴，20℃ - 32℃！ </span>
@@ -26,7 +26,7 @@
   import { computed } from 'vue';
   import { Avatar } from 'antdv-next';
   import { useUserStore } from '@jeesite/core/store/modules/user';
-  import headerImg from '@jeesite/assets/images/header.jpg';
+  import logoIcon from '@jeesite/assets/images/logoIcon.png';
 
   const userStore = useUserStore();
   const userinfo = computed(() => userStore.getUserInfo);

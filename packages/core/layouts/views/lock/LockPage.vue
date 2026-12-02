@@ -24,7 +24,7 @@
       <div class="jeesite-lock-page-entry" v-show="!showDate">
         <div class="jeesite-lock-page-entry-content">
           <div class="jeesite-lock-page-entry__header enter-x">
-            <img :src="userinfo.avatarUrl || headerImg" class="jeesite-lock-page-entry__header-img" />
+            <img :src="userinfo.avatarUrl || logoIcon" class="jeesite-lock-page-entry__header-img" />
             <p class="jeesite-lock-page-entry__header-name">
               {{ userinfo.userName }}
             </p>
@@ -70,7 +70,7 @@
   import { useI18n } from '@jeesite/core/hooks/web/useI18n';
   import { useNow } from './useNow';
   import { LockOutlined } from '@antdv-next/icons';
-  import headerImg from '@jeesite/assets/images/header.jpg';
+  import logoIcon from '@jeesite/assets/images/logoIcon.png';
 
   const InputPassword = Input.Password;
 
