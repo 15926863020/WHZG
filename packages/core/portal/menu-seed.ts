@@ -1,9 +1,10 @@
 /**
  * 门户菜单种子 → JeeSite 路由树。
  * 数据源：packages/core/portal/menu-seed.json，两层结构：
- * 门户 / 管理端 / 用户认证 三个分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
- * 组内 39 个末级页面（与 web/src/router/menu.ts 逐项对应，
- * 已剔除「我的待办」「待阅详情」，补入 /profile）。
+ * 门户 / 系统管理 两个分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
+ * 组内 36 个末级页面：门户 13 页（与 web/src/router/menu.ts 逐项对应，
+ * 已剔除「我的待办」「待阅详情」，补入 /profile）+ 系统管理 23 页
+ * （JeeSite 原生 sys/job/msg/state 视图，组织/用户/菜单/角色/租户等）。
  * 仅用于 mock：GET /a/menuRoute 返回 MENU_TREE，由 permission store 走
  * transformObjToRoute → transformRouteToMenu 建路由与菜单。
  */
@@ -51,7 +52,7 @@ function seedToRoute(i: SeedItem): AppRouteRecordRaw {
 
 export const MENU_TREE: AppRouteRecordRaw[] = groups.map(seedToRoute);
 
-/** 摊平后的 39 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
+/** 摊平后的 36 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
 const LEAVES: SeedItem[] = groups.flatMap((g) => (g.children?.length ? g.children : [g]));
 
 /** 门户原分层 → JeeSite 角色编码对应关系（仅作实现参考，真实授权在角色体系里配） */
