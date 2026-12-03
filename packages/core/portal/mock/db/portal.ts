@@ -644,19 +644,21 @@ export const AI_DOCS: AiDoc[] = [
 
 /* ============ 统一消息 ============ */
 
+// 注：原 web 原型里 5 条消息的 link 指向「我的待办 / 待阅详情 / 管理端数据申请」三处，
+// 这三处随门户迁移已下线，保留 link 会点出 404，故移除；无 link 的消息点击只标记已读并刷新。
 export const MESSAGES: MessageItem[] = [
-  { id: 'MSG-01', title: '您有 3 条待办即将超期', content: '江岸区二七滨江更新单元规划方案审批等 3 条待办将于 12 月 5 日前到期，请及时办理。', type: '待办提醒', read: false, createdAt: '2026-11-28 09:30', link: '/workbench/todo' },
+  { id: 'MSG-01', title: '您有 3 条待办即将超期', content: '江岸区二七滨江更新单元规划方案审批等 3 条待办将于 12 月 5 日前到期，请及时办理。', type: '待办提醒', read: false, createdAt: '2026-11-28 09:30' },
   { id: 'MSG-02', title: '数据共享申请已通过', content: '您申请的「新建商品房网签备案信息」数据共享已通过审批，有效期 12 个月。', type: '数据共享', read: false, createdAt: '2026-11-28 08:12', link: '/catalog' },
-  { id: 'MSG-03', title: '《城市更新条例》配套细则征求意见', content: '配套实施细则（征求意见稿）已发布，请于 12 月 10 日前反馈意见。', type: '系统通知', read: false, createdAt: '2026-11-27 17:40', link: '/workbench/todo/read/RD-20261128001' },
+  { id: 'MSG-03', title: '《城市更新条例》配套细则征求意见', content: '配套实施细则（征求意见稿）已发布，请于 12 月 10 日前反馈意见。', type: '系统通知', read: false, createdAt: '2026-11-27 17:40' },
   { id: 'MSG-04', title: 'AI 政策问答已升级至 v2.3', content: '新增 386 件政策文件，条款溯源准确率提升至 96.2%，欢迎体验。', type: 'AI 服务', read: false, createdAt: '2026-11-27 10:05', link: '/ai/assistant' },
   { id: 'MSG-05', title: '住房租赁市场月报已生成', content: '10 月全市住房租赁市场运行情况分析报告已生成，可在数据看板查看。', type: '系统通知', read: true, createdAt: '2026-11-26 16:20', link: '/dashboard' },
-  { id: 'MSG-06', title: '待办已办结：中法生态城实施主体备案', content: '您办理的「蔡甸区中法生态城更新单元实施主体确定备案」已办结。', type: '待办提醒', read: true, createdAt: '2026-11-26 11:08', link: '/workbench/todo' },
+  { id: 'MSG-06', title: '待办已办结：中法生态城实施主体备案', content: '您办理的「蔡甸区中法生态城更新单元实施主体确定备案」已办结。', type: '待办提醒', read: true, createdAt: '2026-11-26 11:08' },
   { id: 'MSG-07', title: '数据目录新增 6 项开放数据集', content: '本周新增城市体检指标数据等 6 项无条件开放数据集，欢迎下载使用。', type: '数据共享', read: true, createdAt: '2026-11-25 15:30', link: '/catalog' },
   { id: 'MSG-08', title: '系统维护通知', content: '门户将于 11 月 30 日 22:00-24:00 进行版本升级，期间部分功能不可用。', type: '系统通知', read: true, createdAt: '2026-11-25 09:00' },
   { id: 'MSG-09', title: 'AI 材料预审已完成', content: '您上传的 12 份材料预审完成，缺失 1 项要件，请查看预审报告。', type: 'AI 服务', read: true, createdAt: '2026-11-24 14:26', link: '/ai/scenes/CS-03' },
-  { id: 'MSG-10', title: '房屋安全排查月报待报送', content: '各区 11 月房屋安全隐患排查数据待汇总，请于 12 月 1 日前完成报送。', type: '待办提醒', read: true, createdAt: '2026-11-24 10:15', link: '/workbench/todo' },
+  { id: 'MSG-10', title: '房屋安全排查月报待报送', content: '各区 11 月房屋安全隐患排查数据待汇总，请于 12 月 1 日前完成报送。', type: '待办提醒', read: true, createdAt: '2026-11-24 10:15' },
   { id: 'MSG-11', title: '统一搜索新增文档检索', content: '统一搜索已支持政策文件、会议纪要等文档全文检索，可试用。', type: '系统通知', read: true, createdAt: '2026-11-23 11:20', link: '/search' },
-  { id: 'MSG-12', title: '数据共享申请待审批', content: '区局提交的「住宅小区基本信息」共享申请待您审批。', type: '数据共享', read: true, createdAt: '2026-11-22 09:40', link: '/admin/catalog/apply' },
+  { id: 'MSG-12', title: '数据共享申请待审批', content: '区局提交的「住宅小区基本信息」共享申请待您审批。', type: '数据共享', read: true, createdAt: '2026-11-22 09:40' },
 ]
 
 /* ============ 数据看板 ============ */
