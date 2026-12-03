@@ -152,6 +152,13 @@
    个别页面需要改尺寸或色值的，用局部类名覆盖，不再新增自研按钮体系。 */
 
 /* ============ 标签 ============ */
+/* 基座 packages/core/design/ant/index.less 里有 `.ant-tag{font-size:14px!important}`，
+   会把门户胶囊标签的字号顶到 14px（源门户是 12px）。这里用更高特异性 + !important
+   只覆盖「同时带 .tag 类的 antd Tag」，管理端标签不受影响。 */
+.portal-scope .ant-tag.tag {
+  font-size: var(--fs-xs) !important;
+  line-height: 1 !important;
+}
 .portal-scope .tag {
   display: inline-flex;
   align-items: center;

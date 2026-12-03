@@ -5,8 +5,8 @@
   --brand-800: #103a8c;
   --brand-700: #15429e;
   --brand-600: #1d5bd6;
-  --brand: #1a75ff;
-  --brand-500: #1a75ff;
+  --brand: #2a6be8;
+  --brand-500: #2a6be8;
   --brand-400: #6a97ee;
   --brand-300: #a7c2f7;
   --brand-200: #cbddfb;
@@ -23,9 +23,9 @@
   --surface: #ffffff;
   --surface-2: #f8fbff;
   --surface-3: #f1f6fd;
-  --bg-page: #eff4fb;
+  --bg-page: #f2f6fc;
   --bg-page-2: #eaf1fb;
-  --line: #e5edf9;
+  --line: #e1ebf9;
   --line-soft: #eef4fc;
 
   /* 业务语义色 */
@@ -43,6 +43,14 @@
   --danger-soft: #fcecec;
   --info: #1d5bd6;
   --info-soft: #eaf1fd;
+
+  /* 字体：与源门户使用同一字体栈（Windows 命中微软雅黑，macOS 命中苹方）。
+     antd 组件是通过 --ant-font-family 取字体的，这里一并覆盖，
+     否则 Card / Button / Tag 等会退回 antd 默认栈（Segoe UI + 系统中文回退），
+     中文字形与源门户不一致。 */
+  --portal-font: 'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --ant-font-family: var(--portal-font);
 
   /* 圆角 */
   --r-xs: 4px;

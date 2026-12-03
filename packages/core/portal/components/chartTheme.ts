@@ -1,5 +1,5 @@
 /** 全站统一图表色板，避免各页面自造色 */
-export const CHART_COLORS = ['#1a75ff', '#0e9f6e', '#c07812', '#6b5bb5', '#d34a4a', '#70a9ff', '#d98217']
+export const CHART_COLORS = ['#4892ff', '#0e9f6e', '#c07812', '#6b5bb5', '#d34a4a', '#70a9ff', '#d98217']
 
 /** 地图着色区间色（数值由浅到深） */
 export const MAP_RANGE_COLORS = ['#e8f1ff', '#c2daff', '#99c2ff', '#70a9ff', '#4892ff', '#1a75ff']

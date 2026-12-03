@@ -332,6 +332,8 @@ function toneOf(key: string) {
   position: relative;
   flex: none;
   min-height: 38px;
+  /* antd 默认给 head 加了 margin-bottom:-1px，会让内容区整体上移 1px，这里归零对齐源面板 */
+  margin: 0;
   padding: 11px 14px 9px;
   border-bottom: 1px solid var(--line-soft);
   background: transparent;
@@ -427,7 +429,7 @@ function toneOf(key: string) {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding: 2px 0 4px;
+  padding: 2px 14px 4px;
 }
 .nw li {
   flex: 1 1 0;

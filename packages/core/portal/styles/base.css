@@ -5,14 +5,29 @@
 }
 
 .portal-scope {
-  font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
-    -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--portal-font);
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink-1);
   background-color: var(--bg-page);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* antd 会在每个组件根类上重新注入 --ant-font-family（antd 默认栈），
+   门户内统一拉回门户字体，否则 Card/Button/Tag 里的中文会换成另一套字形。
+   权重 (0,2,0) 高于 antd 的 `.ant-card` (0,1,0)，不必用 !important。 */
+.portal-scope [class*='ant-'] {
+  font-family: var(--portal-font);
+}
+
+/* antd 的 Card 会把 line-height 落成绝对值（22px），后代按 22/14 的比例继承，
+   12.5px 的文字只剩 19.64px，标题栏也随之矮 0.4px，与源门户差半个像素。
+   这里让容器恢复比例继承（门户正文 1.6），字号变化时行高才跟着变。 */
+.portal-scope .ant-card,
+.portal-scope .ant-card-body,
+.portal-scope .ant-card-head {
+  line-height: inherit;
 }
 
 .portal-scope h1,
