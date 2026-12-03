@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 图标适配层：门户页面统一用 <AppIcon name="xxx" /> 调用，
+ * 图标适配层：门户页面统一用 <PortalIcon name="xxx" /> 调用，
  * 内部改由 @antdv-next/icons 渲染，外部 props 与迁移前保持一致。
  * strokeWidth 仅为不破坏调用方类型保留，antdv 图标不支持该属性。
  */

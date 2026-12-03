@@ -227,7 +227,7 @@
   color: var(--brand);
 }
 
-.portal-login .code-btn {
+.portal-login .code-btn.ant-btn {
   flex: none;
   height: 30px;
   padding: 0 12px;
@@ -237,9 +237,16 @@
   color: var(--brand);
   background: var(--brand-50);
   border: 1px solid var(--brand-100);
+  box-shadow: none;
 }
 
-.portal-login .code-btn:disabled {
+.portal-login .code-btn.ant-btn:hover:not(:disabled) {
+  color: var(--brand-700);
+  background: var(--brand-100);
+  border-color: var(--brand-200);
+}
+
+.portal-login .code-btn.ant-btn:disabled {
   color: var(--ink-4);
   background: #f3f7fb;
   border-color: var(--line);
@@ -309,28 +316,51 @@
   font-size: 14px;
 }
 
-.portal-login .link {
+/* 忘记密码：antd link 按钮默认带内边距与 32px 行高，收回成纯文字 */
+.portal-login .link.ant-btn {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--brand);
   font-size: 14px;
   font-weight: 600;
+  box-shadow: none;
 }
 
-.portal-login .link:hover {
+.portal-login .link.ant-btn:hover {
+  color: var(--brand-700);
   text-decoration: underline;
 }
 
-.portal-login .submit {
+/* 主按钮：antd Button 承载结构与交互，这里只对齐源门户的尺寸与色值
+   （antd 默认取 --primary-color #1a75ff，源门户 .btn-primary 用的是更深的 --brand-600） */
+.portal-login .submit.ant-btn {
   height: 44px;
   margin-top: 18px;
+  border: 0;
   border-radius: 10px;
+  color: #fff;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 2px;
+  background: var(--brand-600);
+  box-shadow: 0 1px 2px rgba(29, 91, 214, 0.24);
 }
 
-.portal-login .submit:disabled {
+.portal-login .submit.ant-btn:hover:not(:disabled) {
+  color: #fff;
+  background: var(--brand-700);
+}
+
+.portal-login .submit.ant-btn:active:not(:disabled) {
+  background: var(--brand-800);
+}
+
+.portal-login .submit.ant-btn:disabled {
+  color: #fff;
+  background: var(--brand-600);
   opacity: 0.7;
-  cursor: not-allowed;
 }
 
 /* 演示账号 */
@@ -487,42 +517,40 @@
   margin-top: 18px;
 }
 
-.forget-modal-wrap .fm-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* 弹窗按钮：统一用 antd Button，这里只覆盖尺寸与源门户色值 */
+.forget-modal-wrap .ant-modal-body .ant-btn {
   height: 36px;
   padding: 0 18px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: all 0.16s ease;
+  box-shadow: none;
 }
 
-.forget-modal-wrap .fm-btn-plain {
+.forget-modal-wrap .fm-btn-plain.ant-btn {
   color: #41587a;
   background: #fff;
   border-color: #e5edf9;
 }
 
-.forget-modal-wrap .fm-btn-plain:hover {
+.forget-modal-wrap .fm-btn-plain.ant-btn:hover {
   color: #0f294a;
   border-color: #93a5bc;
   background: #f8fbff;
 }
 
-.forget-modal-wrap .fm-btn-primary {
+.forget-modal-wrap .fm-btn-primary.ant-btn {
   color: #fff;
   background: #1d5bd6;
+  border-color: transparent;
 }
 
-.forget-modal-wrap .fm-btn-primary:hover {
+.forget-modal-wrap .fm-btn-primary.ant-btn:hover {
+  color: #fff;
   background: #15429e;
 }
 
-.forget-modal-wrap .fm-btn-ghost {
+.forget-modal-wrap .fm-btn-ghost.ant-btn {
   flex: none;
   height: 36px;
   padding: 0 12px;
@@ -531,15 +559,19 @@
   font-weight: 600;
   color: #1d5bd6;
   background: #f1f5fe;
-  border: 1px solid #e3ecfd;
-  cursor: pointer;
+  border-color: #e3ecfd;
 }
 
-.forget-modal-wrap .fm-btn-ghost:disabled {
+.forget-modal-wrap .fm-btn-ghost.ant-btn:hover:not(:disabled) {
+  color: #15429e;
+  background: #e3ecfd;
+  border-color: #cbddfb;
+}
+
+.forget-modal-wrap .fm-btn-ghost.ant-btn:disabled {
   color: #93a5bc;
   background: #f3f7fb;
   border-color: #e5edf9;
-  cursor: not-allowed;
 }
 
 .forget-modal-wrap .fm-done {
@@ -569,7 +601,7 @@
   color: #41587a;
 }
 
-.forget-modal-wrap .fm-done .fm-btn {
+.forget-modal-wrap .fm-done .ant-btn {
   margin-top: 8px;
   padding: 0 22px;
 }

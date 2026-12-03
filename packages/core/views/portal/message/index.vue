@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { Button, Empty, message, Pagination, Tag } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import {
   fetchMessages,
   getUnreadCount,
@@ -136,10 +136,10 @@ onMounted(() => {
       <p class="page-sub">系统通知、待办提醒、数据共享与 AI 服务消息统一汇聚</p>
       <div class="page-actions">
         <span class="unread-pill">
-          <AppIcon name="bell" :size="14" /> 未读 <strong class="num">{{ unreadCount }}</strong> 条
+          <PortalIcon name="bell" :size="14" /> 未读 <strong class="num">{{ unreadCount }}</strong> 条
         </span>
         <Button class="read-all-btn" size="small" :disabled="!unreadCount" @click="readAll">
-          <AppIcon name="check" :size="14" /> 全部已读
+          <PortalIcon name="check" :size="14" /> 全部已读
         </Button>
       </div>
     </div>
@@ -179,7 +179,7 @@ onMounted(() => {
           @keydown.enter="openMessage(item)"
         >
           <span class="msg-icon" :class="`is-${TONE[item.type]}`">
-            <AppIcon :name="ICON[item.type]" :size="16" />
+            <PortalIcon :name="ICON[item.type]" :size="16" />
             <i v-if="!item.read" class="msg-unread" />
           </span>
           <div class="msg-body">
@@ -191,14 +191,14 @@ onMounted(() => {
             <p class="msg-content">{{ item.content }}</p>
           </div>
           <span v-if="item.link" class="msg-go">
-            查看 <AppIcon name="arrowRight" :size="14" />
+            查看 <PortalIcon name="arrowRight" :size="14" />
           </span>
         </article>
       </div>
 
       <Empty v-else-if="!loading" :styles="{ image: { display: 'none' } }">
         <template #description>
-          <span class="empty-icon"><AppIcon name="bell" :size="24" /></span>
+          <span class="empty-icon"><PortalIcon name="bell" :size="24" /></span>
           <p class="empty-text">{{ unreadOnly ? '没有未读消息' : '暂无消息' }}</p>
           <p class="muted">新的系统通知与待办提醒会在这里集中展示</p>
         </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 门户品牌标识（与源门户 components/AppLogo.vue 一致：盾形徽标 + 平台名 + 单位名）
+ * 门户品牌标识（与源门户 components/AppLogo.vue 一致：盾形徽标 + 平台名 + 单位名；改名 Portal 前缀避免与基座 Application/AppLogo 混淆）
  * 迁移后仅换技术栈，视觉参数（尺寸档位、渐变、字重）保持不变。
  */
 import { computed } from 'vue';

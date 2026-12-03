@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Button, Empty, Tag, message } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchNews, fetchNewsDetail } from '@jeesite/core/portal/api/news';
 import type { NewsItem } from '@jeesite/core/portal/types/domain';
 
@@ -45,7 +45,7 @@ onMounted(load);
   <div class="page portal-scope">
     <div class="page-head">
       <button type="button" class="page-crumb-back" @click="router.back()">
-        <AppIcon name="arrowLeft" :size="15" /> 工作动态
+        <PortalIcon name="arrowLeft" :size="15" /> 工作动态
       </button>
       <template v-if="item">
         <span class="page-crumb-sep">/</span>
@@ -66,7 +66,7 @@ onMounted(load);
             <span class="meta-sep">·</span>
             <span>{{ item.publishedAt }}</span>
             <span class="meta-sep">·</span>
-            <span><AppIcon name="eye" :size="13" /> {{ item.views }}</span>
+            <span><PortalIcon name="eye" :size="13" /> {{ item.views }}</span>
           </div>
 
           <p class="article-lead">{{ item.summary }}</p>
@@ -102,12 +102,12 @@ onMounted(load);
         <section class="card">
           <div class="card-body side-links">
             <button type="button" class="side-link" @click="router.push('/search')">
-              <AppIcon name="search" :size="16" /> 统一搜索
-              <AppIcon name="chevron-right" :size="14" />
+              <PortalIcon name="search" :size="16" /> 统一搜索
+              <PortalIcon name="chevron-right" :size="14" />
             </button>
             <button type="button" class="side-link" @click="router.push('/ai/assistant')">
-              <AppIcon name="ai" :size="16" /> 问 AI 助手
-              <AppIcon name="chevron-right" :size="14" />
+              <PortalIcon name="ai" :size="16" /> 问 AI 助手
+              <PortalIcon name="chevron-right" :size="14" />
             </button>
           </div>
         </section>

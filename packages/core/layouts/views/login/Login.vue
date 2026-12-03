@@ -1,14 +1,14 @@
 <template>
   <div class="portal-scope portal-login">
     <header class="brand">
-      <AppLogo size="md" :show-title="false" sub="武汉市住房和城市更新局" />
+      <PortalLogo size="md" :show-title="false" sub="武汉市住房和城市更新局" />
     </header>
 
     <section class="hero">
       <h1>数字住更综合管理平台</h1>
       <ul class="feats">
         <li v-for="item in FEATS" :key="item.t">
-          <span class="ic"><AppIcon :name="item.i" :size="20" /></span>
+          <span class="ic"><PortalIcon :name="item.i" :size="20" /></span>
           <div>
             <strong>{{ item.t }}</strong>
             <em>{{ item.d }}</em>
@@ -39,13 +39,13 @@
       <!-- 账号登录 -->
       <form v-if="tab === 'account'" class="form" @submit.prevent="submitAccount">
         <label class="field" :class="{ 'is-err': accountErr.account }">
-          <AppIcon name="user" :size="17" />
+          <PortalIcon name="user" :size="17" />
           <input v-model.trim="accountForm.account" placeholder="请输入手机号 / 工号" autocomplete="username" />
         </label>
         <p v-if="accountErr.account" class="err">{{ accountErr.account }}</p>
 
         <label class="field" :class="{ 'is-err': accountErr.password }">
-          <AppIcon name="key" :size="17" />
+          <PortalIcon name="key" :size="17" />
           <input
             v-model="accountForm.password"
             :type="showPassword ? 'text' : 'password'"
@@ -58,17 +58,17 @@
             :aria-label="showPassword ? '隐藏密码' : '显示密码'"
             @click="showPassword = !showPassword"
           >
-            <AppIcon :name="showPassword ? 'eye' : 'eyeOff'" :size="17" />
+            <PortalIcon :name="showPassword ? 'eye' : 'eyeOff'" :size="17" />
           </button>
         </label>
         <p v-if="accountErr.password" class="err">{{ accountErr.password }}</p>
 
         <div class="row2">
           <label class="field grow" :class="{ 'is-err': accountErr.captcha }">
-            <AppIcon name="shield" :size="17" />
+            <PortalIcon name="shield" :size="17" />
             <input v-model.trim="accountForm.captcha" maxlength="4" placeholder="请输入动态验证码" />
           </label>
-          <AppCaptcha ref="captchaRef" :w="104" :h="44" @change="captchaCode = $event" />
+          <PortalCaptcha ref="captchaRef" :w="104" :h="44" @change="captchaCode = $event" />
         </div>
         <p v-if="accountErr.captcha" class="err">{{ accountErr.captcha }}</p>
 
@@ -77,29 +77,29 @@
             <input v-model="rememberAccount" type="checkbox" />
             <span>记住密码</span>
           </label>
-          <button type="button" class="link" @click="forgotOpen = true">忘记密码？</button>
+          <Button type="link" class="link" @click="forgotOpen = true">忘记密码？</Button>
         </div>
 
-        <button class="btn btn-primary submit" type="submit" :disabled="loading">
+        <Button type="primary" size="large" html-type="submit" block class="submit" :disabled="loading">
           {{ loading ? '正在校验身份…' : '登 录' }}
-        </button>
+        </Button>
       </form>
 
       <!-- 短信登录 -->
       <form v-else class="form" @submit.prevent="submitSms">
         <label class="field" :class="{ 'is-err': smsErr.phone }">
-          <AppIcon name="phone" :size="17" />
+          <PortalIcon name="phone" :size="17" />
           <input v-model.trim="smsForm.phone" maxlength="11" inputmode="numeric" placeholder="请输入政务手机号" />
           <span class="pre">+86</span>
         </label>
         <p v-if="smsErr.phone" class="err">{{ smsErr.phone }}</p>
 
         <label class="field" :class="{ 'is-err': smsErr.code }">
-          <AppIcon name="mail" :size="17" />
+          <PortalIcon name="mail" :size="17" />
           <input v-model.trim="smsForm.code" maxlength="6" inputmode="numeric" placeholder="请输入 6 位短信验证码" />
-          <button type="button" class="code-btn" :disabled="smsCountdown > 0 || smsSending" @click="sendSms">
+          <Button class="code-btn" size="small" :disabled="smsCountdown > 0 || smsSending" @click="sendSms">
             {{ smsCountdown > 0 ? `${smsCountdown} 秒后重发` : smsSending ? '发送中…' : '获取验证码' }}
-          </button>
+          </Button>
         </label>
         <p v-if="smsErr.code" class="err">{{ smsErr.code }}</p>
         <p v-if="smsTip" class="tip">{{ smsTip }}</p>
@@ -112,9 +112,9 @@
           <span class="muted">连续 5 次错误将锁定账号 30 分钟</span>
         </div>
 
-        <button class="btn btn-primary submit" type="submit" :disabled="loading">
+        <Button type="primary" size="large" html-type="submit" block class="submit" :disabled="loading">
           {{ loading ? '正在校验身份…' : '登 录' }}
-        </button>
+        </Button>
       </form>
 
       <div class="demo">
@@ -146,10 +146,10 @@
       </template>
 
       <div v-if="forgotDone" class="fm-done">
-        <AppIcon name="check" :size="34" />
+        <PortalIcon name="check" :size="34" />
         <h3>密码已重置</h3>
         <p>请使用新密码登录，建议尽快在个人中心再次修改。</p>
-        <button class="fm-btn fm-btn-primary" type="button" @click="closeForgot">返回登录</button>
+        <Button type="primary" class="fm-btn-primary" @click="closeForgot">返回登录</Button>
       </div>
 
       <form v-else class="fm-stack" @submit.prevent="submitForgot">
@@ -161,9 +161,9 @@
           <label>短信验证码<i>*</i></label>
           <div class="fm-with-btn">
             <input v-model.trim="forgotForm.code" maxlength="6" placeholder="6 位验证码" />
-            <button type="button" class="fm-btn-ghost" :disabled="forgotCountdown > 0" @click="sendForgotCode">
+            <Button class="fm-btn-ghost" :disabled="forgotCountdown > 0" @click="sendForgotCode">
               {{ forgotCountdown > 0 ? `${forgotCountdown} 秒` : '获取验证码' }}
-            </button>
+            </Button>
           </div>
         </div>
         <div class="fm-cell">
@@ -178,8 +178,8 @@
       </form>
 
       <div v-if="!forgotDone" class="fm-btns">
-        <button type="button" class="fm-btn fm-btn-plain" @click="closeForgot">取消</button>
-        <button type="button" class="fm-btn fm-btn-primary" @click="submitForgot">重置密码</button>
+        <Button class="fm-btn-plain" :auto-insert-space="false" @click="closeForgot">取消</Button>
+        <Button type="primary" class="fm-btn-primary" @click="submitForgot">重置密码</Button>
       </div>
     </Modal>
   </div>
@@ -192,10 +192,10 @@
    * 登录动作仍走基座 userStore.login，由它签发会话、建动态路由并跳转 homePath。
    */
   import { onMounted, reactive, ref } from 'vue';
-  import { Modal, message } from 'antdv-next';
-  import AppCaptcha from '@jeesite/core/portal/components/AppCaptcha.vue';
-  import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
-  import AppLogo from '@jeesite/core/portal/components/AppLogo.vue';
+  import { Button, Modal, message } from 'antdv-next';
+  import PortalCaptcha from '@jeesite/core/portal/components/PortalCaptcha.vue';
+  import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
+  import PortalLogo from '@jeesite/core/portal/components/PortalLogo.vue';
   import { fetchDemoAccounts, type DemoAccount } from '@jeesite/core/portal/api/auth';
   import { useUserStore } from '@jeesite/core/store/modules/user';
   import { userInfoApi } from '@jeesite/core/api/sys/login';
@@ -232,7 +232,7 @@
   const showPassword = ref(false);
   const demoAccounts = ref<DemoAccount[]>([]);
 
-  const captchaRef = ref<InstanceType<typeof AppCaptcha> | null>(null);
+  const captchaRef = ref<InstanceType<typeof PortalCaptcha> | null>(null);
   const captchaCode = ref('');
 
   const accountForm = reactive({ account: '', password: '', captcha: '' });

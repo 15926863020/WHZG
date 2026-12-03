@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Card, Empty, Flex, message } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchMeetingSchedule, fetchWorkbenchOverview } from '@jeesite/core/portal/api/workbench';
 import type { MeetingGroup, WorkbenchOverview } from '@jeesite/core/portal/types/domain';
 
@@ -144,12 +144,12 @@ function toneOf(key: string) {
       <div class="col-main">
         <Card class="wb-panel wb-panel--flush pt-news" variant="borderless">
           <template #title>
-            <span class="ap-ico"><AppIcon name="file" :size="12" /></span>
+            <span class="ap-ico"><PortalIcon name="file" :size="12" /></span>
             <h3 class="ap-title">工作动态</h3>
           </template>
           <template #extra>
             <button type="button" class="lnk" @click="router.push('/workbench/news')">
-              全部 <AppIcon name="arrowRight" :size="11" />
+              全部 <PortalIcon name="arrowRight" :size="11" />
             </button>
           </template>
           <ul v-if="data?.news?.length" class="nw">
@@ -164,12 +164,12 @@ function toneOf(key: string) {
 
         <Card class="wb-panel wb-panel--scroll pt-apps" variant="borderless">
           <template #title>
-            <span class="ap-ico"><AppIcon name="apps" :size="12" /></span>
+            <span class="ap-ico"><PortalIcon name="apps" :size="12" /></span>
             <h3 class="ap-title">快捷入口</h3>
           </template>
           <template #extra>
             <button type="button" class="lnk" @click="router.push('/apps')">
-              更多应用 <AppIcon name="arrowRight" :size="11" />
+              更多应用 <PortalIcon name="arrowRight" :size="11" />
             </button>
           </template>
           <Flex v-if="appEntries.length" class="wb-apps" wrap :gap="16">
@@ -182,7 +182,7 @@ function toneOf(key: string) {
               @click="openApp(item.key)"
             >
               <span class="cg-tile" :style="toneOf(item.key)">
-                <AppIcon :name="item.icon || 'apps'" :size="22" />
+                <PortalIcon :name="item.icon || 'apps'" :size="22" />
               </span>
               <b class="cg-name">{{ item.name }}</b>
             </button>
@@ -194,7 +194,7 @@ function toneOf(key: string) {
       <!-- 右：会议日程（可选日期，按会议室正序分组） -->
       <Card class="wb-panel wb-panel--scroll mt-panel" variant="borderless">
         <template #title>
-          <span class="ap-ico"><AppIcon name="calendar" :size="12" /></span>
+          <span class="ap-ico"><PortalIcon name="calendar" :size="12" /></span>
           <h3 class="ap-title">会议日程</h3>
         </template>
         <div class="mt-cal">

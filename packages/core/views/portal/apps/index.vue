@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Button, Input, message } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchApps } from '@jeesite/core/portal/api/apps';
 import { APP_CATEGORIES, type AppItem } from '@jeesite/core/portal/types/domain';
 
@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
       <div class="svc-search">
         <Input v-model:value="keyword" placeholder="全局搜索：数据资源 / 工作动态 / 应用服务" allow-clear @press-enter="goSearch">
           <template #prefix>
-            <AppIcon name="search" :size="16" />
+            <PortalIcon name="search" :size="16" />
           </template>
           <template #suffix>
             <Button type="primary" size="small" :auto-insert-space="false" @click="goSearch">搜索</Button>
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
             @click="toggleGroup(group.name)"
           >
             {{ expanded[group.name] ? '收起' : `展开全部 ${group.items.length} 个` }}
-            <AppIcon :name="expanded[group.name] ? 'chevron-up' : 'chevron-down'" :size="14" />
+            <PortalIcon :name="expanded[group.name] ? 'chevron-up' : 'chevron-down'" :size="14" />
           </button>
         </div>
         <div v-if="group.items.length" class="svc-grid">
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
               {{ isFavorite(item.id) ? '★' : '☆' }}
             </button>
             <span class="svc-i" :style="toneOf(item.id)">
-              <AppIcon :name="item.icon" :size="22" />
+              <PortalIcon :name="item.icon" :size="22" />
             </span>
             <div class="svc-tx">
               <div class="svc-t">{{ shortName(item) }}</div>
@@ -224,7 +224,7 @@ onBeforeUnmount(() => {
             @click="toggleGroup('fav')"
           >
             {{ expanded.fav ? '收起' : `展开全部 ${favoriteApps.length} 个` }}
-            <AppIcon :name="expanded.fav ? 'chevron-up' : 'chevron-down'" :size="14" />
+            <PortalIcon :name="expanded.fav ? 'chevron-up' : 'chevron-down'" :size="14" />
           </button>
         </div>
         <div v-if="favoriteApps.length" class="svc-grid">
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
           >
             <button type="button" class="svc-star on" title="取消常用" @click.stop="onToggleFavorite(item)">★</button>
             <span class="svc-i" :style="toneOf(item.id)">
-              <AppIcon :name="item.icon" :size="22" />
+              <PortalIcon :name="item.icon" :size="22" />
             </span>
             <div class="svc-tx">
               <div class="svc-t">{{ shortName(item) }}</div>

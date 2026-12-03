@@ -2,7 +2,7 @@
 import { nextTick, onMounted, ref } from 'vue';
 import { Button, message } from 'antdv-next';
 import AiLayout from './index.vue';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchAiDocs } from '@jeesite/core/portal/api/ai';
 import type { AiDoc } from '@jeesite/core/portal/types/domain';
 
@@ -188,7 +188,7 @@ onMounted(loadDocs);
         </div>
         <Button type="dashed" class="kb-up" :auto-insert-space="false" @click="pickFile">
           <template #icon>
-            <AppIcon name="upload" :size="14" />
+            <PortalIcon name="upload" :size="14" />
           </template>
           上传本地文档
         </Button>
@@ -202,13 +202,13 @@ onMounted(loadDocs);
         />
         <div class="kb-list">
           <div v-for="doc in docs" :key="doc.id" class="kb-item">
-            <span class="kb-ic"><AppIcon name="file" :size="14" /></span>
+            <span class="kb-ic"><PortalIcon name="file" :size="14" /></span>
             <div class="kb-tx">
               <b :title="doc.name">{{ doc.name }}</b>
               <i>{{ doc.size }} · {{ doc.time }}{{ doc.seed ? ' · 预置' : ' · 已入库' }}</i>
             </div>
             <button type="button" class="kb-del" title="移除" @click="removeDoc(doc.id)">
-              <AppIcon name="trash" :size="13" />
+              <PortalIcon name="trash" :size="13" />
             </button>
           </div>
         </div>
@@ -232,7 +232,7 @@ onMounted(loadDocs);
                   <div class="ai-tx">{{ msg.text }}</div>
                   <div v-if="msg.cites?.length" class="ai-cites">
                     <span v-for="cite in msg.cites" :key="cite" class="ai-cite">
-                      <AppIcon name="file" :size="12" />
+                      <PortalIcon name="file" :size="12" />
                       {{ cite }}
                     </span>
                   </div>
@@ -263,7 +263,7 @@ onMounted(loadDocs);
             />
             <Button type="primary" class="btn-send" :auto-insert-space="false" @click="sendDraft">
               <template #icon>
-                <AppIcon name="send" :size="13" />
+                <PortalIcon name="send" :size="13" />
               </template>
               发送
             </Button>

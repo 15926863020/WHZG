@@ -146,73 +146,10 @@
 }
 
 /* ============ 按钮 ============ */
-.portal-scope .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  border: 1px solid transparent;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
-  white-space: nowrap;
-}
-.portal-scope .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.portal-scope .btn-primary {
-  color: #fff;
-  background: var(--brand-600);
-  box-shadow: 0 1px 2px rgba(29, 91, 214, 0.24);
-}
-.portal-scope .btn-primary:hover:not(:disabled) {
-  background: var(--brand-700);
-}
-.portal-scope .btn-primary:active:not(:disabled) {
-  background: var(--brand-800);
-}
-.portal-scope .btn-ghost {
-  color: var(--brand-600);
-  background: var(--brand-50);
-  border-color: var(--brand-100);
-}
-.portal-scope .btn-ghost:hover:not(:disabled) {
-  color: var(--brand-700);
-  background: var(--brand-100);
-  border-color: var(--brand-200);
-}
-.portal-scope .btn-plain {
-  color: var(--ink-2);
-  background: var(--surface);
-  border-color: var(--line);
-}
-.portal-scope .btn-plain:hover:not(:disabled) {
-  color: var(--ink-1);
-  border-color: var(--ink-4);
-  background: var(--surface-2);
-}
-.portal-scope .btn-danger {
-  color: var(--danger);
-  background: var(--surface);
-  border-color: #f0cfcf;
-}
-.portal-scope .btn-danger:hover:not(:disabled) {
-  background: var(--danger-soft);
-  border-color: #e6b4b4;
-}
-.portal-scope .btn-sm {
-  height: 30px;
-  padding: 0 12px;
-  font-size: var(--fs-xs);
-  border-radius: 6px;
-}
-.portal-scope .btn-block {
-  width: 100%;
-}
+/* 源门户的 .btn / .btn-primary / .btn-ghost / .btn-plain / .btn-danger / .btn-sm / .btn-block
+   已移除：全项目按钮统一用 antdv-next 的 Button（type=primary / default / text / link），
+   避免 .btn 与 .ant-btn 两套按钮样式并存、互相覆盖权重。
+   个别页面需要改尺寸或色值的，用局部类名覆盖，不再新增自研按钮体系。 */
 
 /* ============ 标签 ============ */
 .portal-scope .tag {

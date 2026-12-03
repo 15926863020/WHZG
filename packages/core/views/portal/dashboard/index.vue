@@ -2,8 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import type { EChartsOption } from 'echarts';
 import { Tag } from 'antdv-next';
-import AppChart from '@jeesite/core/portal/components/AppChart.vue';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalChart from '@jeesite/core/portal/components/PortalChart.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchDashboard } from '@jeesite/core/portal/api/dashboard';
 import { AXIS_LABEL_STYLE, CHART_COLORS, SPLIT_LINE_STYLE } from '@jeesite/core/portal/components/chartTheme';
 import type { DashboardData } from '@jeesite/core/portal/types/domain';
@@ -174,14 +174,14 @@ const worksOption = computed<EChartsOption>(() => {
       <h1 class="page-title">数据看板</h1>
       <p class="page-sub">全市住房和城市更新核心指标运行监测</p>
       <div class="page-actions">
-        <span class="muted data-time"><AppIcon name="clock" :size="14" /> 数据更新至 2026-11-30</span>
+        <span class="muted data-time"><PortalIcon name="clock" :size="14" /> 数据更新至 2026-11-30</span>
       </div>
     </div>
 
     <template v-if="data">
       <div class="kpi-grid">
         <div v-for="item in data.kpis" :key="item.key" class="kpi">
-          <span class="kpi-icon"><AppIcon :name="item.icon" :size="18" /></span>
+          <span class="kpi-icon"><PortalIcon :name="item.icon" :size="18" /></span>
           <div class="kpi-main">
             <p class="kpi-label">{{ item.label }}</p>
             <p class="kpi-value num">
@@ -189,7 +189,7 @@ const worksOption = computed<EChartsOption>(() => {
             </p>
           </div>
           <span class="kpi-delta" :class="item.trend">
-            <AppIcon :name="item.trend === 'up' ? 'chevron-up' : 'chevron-down'" :size="12" />
+            <PortalIcon :name="item.trend === 'up' ? 'chevron-up' : 'chevron-down'" :size="12" />
             {{ item.delta }}
           </span>
         </div>
@@ -202,14 +202,14 @@ const worksOption = computed<EChartsOption>(() => {
             <div class="card-extra"><Tag class="tag tag-blue">单位：套 / 户</Tag></div>
           </div>
           <div class="card-body">
-            <AppChart :option="trendOption" height="300px" />
+            <PortalChart :option="trendOption" height="300px" />
           </div>
         </section>
 
         <section class="card">
           <div class="card-head"><h2 class="card-title">交易结构</h2></div>
           <div class="card-body">
-            <AppChart :option="structureOption" height="300px" />
+            <PortalChart :option="structureOption" height="300px" />
           </div>
         </section>
 
@@ -236,7 +236,7 @@ const worksOption = computed<EChartsOption>(() => {
             <div class="card-extra"><span class="muted">单位：个</span></div>
           </div>
           <div class="card-body">
-            <AppChart :option="urbanOption" height="240px" />
+            <PortalChart :option="urbanOption" height="240px" />
           </div>
         </section>
 
@@ -246,7 +246,7 @@ const worksOption = computed<EChartsOption>(() => {
             <div class="card-extra"><span class="muted">单位：个</span></div>
           </div>
           <div class="card-body">
-            <AppChart :option="worksOption" height="240px" />
+            <PortalChart :option="worksOption" height="240px" />
           </div>
         </section>
       </div>

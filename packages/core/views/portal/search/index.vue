@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Button, Empty, Input, message } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchSearch, type SearchScope } from '@jeesite/core/portal/api/search';
 import { fetchCatalogResources } from '@jeesite/core/portal/api/catalog';
 import type { CatalogResource, SearchHit, SearchResult } from '@jeesite/core/portal/types/domain';
@@ -146,7 +146,7 @@ onMounted(() => {
             @press-enter="submit"
           >
             <template #prefix>
-              <AppIcon name="search" :size="16" />
+              <PortalIcon name="search" :size="16" />
             </template>
             <template #suffix>
               <Button type="primary" size="small" :auto-insert-space="false" @click="submit">搜索</Button>
@@ -171,9 +171,9 @@ onMounted(() => {
           :class="{ 'is-on': scope === item.key }"
           @click="scope = item.key"
         >
-          <AppIcon :name="item.icon" :size="15" class="hs-icon" />
+          <PortalIcon :name="item.icon" :size="15" class="hs-icon" />
           <span>{{ item.label }}</span>
-          <AppIcon name="check" :size="13" class="hs-check" />
+          <PortalIcon name="check" :size="13" class="hs-check" />
         </button>
       </aside>
     </section>
@@ -186,7 +186,7 @@ onMounted(() => {
     </div>
 
     <p v-if="searching" class="state-text">
-      <AppIcon name="refresh" :size="14" /> 正在检索「{{ keyword }}」…
+      <PortalIcon name="refresh" :size="14" /> 正在检索「{{ keyword }}」…
     </p>
 
     <template v-else-if="searched && result">
@@ -198,7 +198,7 @@ onMounted(() => {
           </div>
           <div class="card-body card-body--flush">
             <button v-for="hit in group.items" :key="`${hit.id}-${hit.link}`" type="button" class="hit" @click="openHit(hit)">
-              <span class="hit-mark"><AppIcon :name="group.key === 'data' ? 'database' : group.key === 'news' ? 'file' : group.key === 'app' ? 'apps' : 'ai'" :size="16" /></span>
+              <span class="hit-mark"><PortalIcon :name="group.key === 'data' ? 'database' : group.key === 'news' ? 'file' : group.key === 'app' ? 'apps' : 'ai'" :size="16" /></span>
               <div class="hit-main">
                 <h3 class="hit-title">
                   <template v-for="(seg, index) in segments(hit.title)" :key="index">
@@ -214,7 +214,7 @@ onMounted(() => {
                 </p>
                 <p class="hit-meta muted">{{ hit.meta }}</p>
               </div>
-              <AppIcon name="chevron-right" :size="16" class="hit-arrow" />
+              <PortalIcon name="chevron-right" :size="16" class="hit-arrow" />
             </button>
           </div>
         </section>
@@ -236,28 +236,28 @@ onMounted(() => {
         <div class="card-body">
           <div class="intro-grid">
             <div class="intro-item">
-              <span class="intro-icon"><AppIcon name="database" :size="17" /></span>
+              <span class="intro-icon"><PortalIcon name="database" :size="17" /></span>
               <div>
                 <strong>数据资源</strong>
                 <p class="muted">数据目录中的数据资源，命中后可直达资源详情</p>
               </div>
             </div>
             <div class="intro-item">
-              <span class="intro-icon"><AppIcon name="file" :size="17" /></span>
+              <span class="intro-icon"><PortalIcon name="file" :size="17" /></span>
               <div>
                 <strong>住更资讯</strong>
                 <p class="muted">工作动态、通知公告、政策文件与行业观察</p>
               </div>
             </div>
             <div class="intro-item">
-              <span class="intro-icon"><AppIcon name="apps" :size="17" /></span>
+              <span class="intro-icon"><PortalIcon name="apps" :size="17" /></span>
               <div>
                 <strong>应用服务</strong>
                 <p class="muted">已接入统一门户的业务应用与数据服务</p>
               </div>
             </div>
             <div class="intro-item">
-              <span class="intro-icon"><AppIcon name="ai" :size="17" /></span>
+              <span class="intro-icon"><PortalIcon name="ai" :size="17" /></span>
               <div>
                 <strong>AI 服务</strong>
                 <p class="muted">AI 场景能力，命中后可进入场景详情体验</p>
@@ -282,7 +282,7 @@ onMounted(() => {
             class="hot-row"
             @click="router.push({ path: '/catalog', query: { res: item.id } })"
           >
-            <span class="hot-mark"><AppIcon name="database" :size="15" /></span>
+            <span class="hot-mark"><PortalIcon name="database" :size="15" /></span>
             <span class="hot-main">
               <span class="hot-name">{{ item.name }}</span>
               <span class="hot-meta">{{ item.provider }} · {{ item.fmt }} · {{ item.shareType }}</span>

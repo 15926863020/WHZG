@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Button, Empty, Input, Pagination } from 'antdv-next';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchNews } from '@jeesite/core/portal/api/news';
 import type { NewsItem } from '@jeesite/core/portal/types/domain';
 
@@ -60,7 +60,7 @@ onMounted(load);
     <div class="page-head">
       <h1 class="page-title">工作动态</h1>
       <button type="button" class="page-crumb-back" @click="router.push('/workbench')">
-        <AppIcon name="arrowLeft" :size="15" /> 返回工作台
+        <PortalIcon name="arrowLeft" :size="15" /> 返回工作台
       </button>
       <div class="page-actions">
         <div class="head-search">
@@ -71,7 +71,7 @@ onMounted(load);
             @press-enter="search"
           >
             <template #prefix>
-              <AppIcon name="search" :size="15" />
+              <PortalIcon name="search" :size="15" />
             </template>
             <template #suffix>
               <Button type="primary" size="small" :auto-insert-space="false" @click="search">搜索</Button>

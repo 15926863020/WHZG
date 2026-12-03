@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Button, CheckableTag, Empty, Input } from 'antdv-next';
 import AiLayout from './index.vue';
-import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
 import { fetchAiCases } from '@jeesite/core/portal/api/ai';
 import type { AiCase } from '@jeesite/core/portal/types/domain';
 
@@ -92,28 +92,28 @@ onMounted(load);
         </div>
         <div class="cas-b">
           <div class="cas-row">
-            <AppIcon name="clock" :size="13" class="ai-ic" />
+            <PortalIcon name="clock" :size="13" class="ai-ic" />
             <span>发布时间</span>
             <b>{{ item.publish }}</b>
           </div>
           <div class="cas-row">
-            <AppIcon name="calendar" :size="13" class="ai-ic" />
+            <PortalIcon name="calendar" :size="13" class="ai-ic" />
             <span>截止时间</span>
             <b>{{ item.deadline }}</b>
           </div>
           <div class="cas-row">
-            <AppIcon name="apps" :size="13" class="ai-ic" />
+            <PortalIcon name="apps" :size="13" class="ai-ic" />
             <span>场景类别</span>
             <b>{{ item.scene }}</b>
           </div>
           <div class="cas-row">
-            <AppIcon name="clipboard" :size="13" class="ai-ic" />
+            <PortalIcon name="clipboard" :size="13" class="ai-ic" />
             <span>合作需求</span>
             <b class="cas-nm">{{ item.need }}</b>
           </div>
         </div>
         <div class="cas-f">
-          <AppIcon name="org" :size="13" />
+          <PortalIcon name="org" :size="13" />
           <span>{{ item.org }}</span>
         </div>
       </article>
