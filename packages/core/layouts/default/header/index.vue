@@ -8,6 +8,7 @@
         class="jeesite-layout-header-logo"
         :theme="getHeaderTheme"
         :style="getLogoWidth"
+        home-path="/workbench"
       />
       <LayoutTrigger
         v-if="(getShowContent && getShowHeaderTrigger && !getSplit && !getIsMixSidebar) || getIsMobile"

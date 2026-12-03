@@ -13,7 +13,7 @@
     ]"
     v-bind="getMenuEvents"
   >
-    <AppLogo :showTitle="false" class="jeesite-layout-mix-sider-logo" />
+    <AppLogo :showTitle="false" class="jeesite-layout-mix-sider-logo" home-path="/workbench" />
 
     <LayoutTrigger class="jeesite-layout-mix-sider-trigger" />
 

@@ -6,7 +6,9 @@
  * → permission store → `getMenus()`）决定——后端把菜单摘掉或改名，顶栏会自动跟着变。
  *
  * 一级菜单名沿用源门户（「工作台」「数据目录」），JeeSite 菜单名是页面名
- * （「工作台首页」「资源目录」），两者是层级关系，不冲突。图标取框架菜单的 meta.icon。
+ * （「工作台首页」「资源目录」），两者是层级关系，不冲突。
+ * 图标在这里按源门户自绘图标名固定：后台菜单用的是 JeeSite `icon-*` 口径，
+ * 两套图标命名空间不通用，所以门户顶栏不取菜单的 meta.icon。
  */
 export interface PortalNavConfig {
   /** 对应 JeeSite 菜单里的路由路径，找不到即不渲染 */
@@ -15,15 +17,17 @@ export interface PortalNavConfig {
   title: string;
   /** 品牌板左侧还是右侧，源门户为「左 2 右 2 + 后台管理」 */
   side: 'left' | 'right';
+  /** 门户顶栏图标（portal/components/icons.ts 的自绘图标名） */
+  icon: string;
   /** 区级普通用户是否可见（源门户区级用户顶栏只有「应用入口」） */
   districtVisible?: boolean;
 }
 
 export const PORTAL_NAV_CONFIG: PortalNavConfig[] = [
-  { path: '/workbench', title: '工作台', side: 'left' },
-  { path: '/map', title: '一张图', side: 'left' },
-  { path: '/catalog', title: '数据目录', side: 'right' },
-  { path: '/apps', title: '应用入口', side: 'right', districtVisible: true },
+  { path: '/workbench', title: '工作台', side: 'left', icon: 'home' },
+  { path: '/map', title: '一张图', side: 'left', icon: 'map' },
+  { path: '/catalog', title: '数据目录', side: 'right', icon: 'database' },
+  { path: '/apps', title: '应用入口', side: 'right', icon: 'apps', districtVisible: true },
 ];
 
 /** 后台管理入口：JeeSite 系统管理分组，菜单里存在才显示（权限门槛仍由 JeeSite 菜单决定） */

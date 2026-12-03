@@ -217,7 +217,8 @@
       title: item.title,
       side: item.side,
       districtVisible: item.districtVisible ?? false,
-      icon: (menuMap.value.get(item.path)?.meta?.icon as string) || (menuMap.value.get(item.path)?.icon as string) || 'apps',
+      /** 门户自绘图标优先，不取后台菜单的 icon-* 口径 */
+      icon: item.icon,
       /** 菜单是外链（meta.frameSrc）时按源门户做法新窗口打开，不在站内嵌 iframe */
       external: (menuMap.value.get(item.path)?.meta?.frameSrc as string) || '',
     })),
@@ -438,6 +439,17 @@
       const menus = await getMenus();
       const acc: Map<string, Menu> = new Map();
       collectLeaves(menus ?? [], acc);
+      /**
+       * 「门户」分组在后台菜单里是 hideMenu（用户要求后台顶栏不出现「门户」），
+       * 但它的页面仍要由本布局的顶栏渲染。从路由表把 4 个导航项补回来：
+       * hideMenu 只影响菜单展示，不影响路由注册，所以这里一定能拿到。
+       */
+      const allRoutes = router.getRoutes();
+      for (const item of PORTAL_NAV_CONFIG) {
+        if (acc.has(item.path)) continue;
+        const record = allRoutes.find((r) => r.path === item.path);
+        if (record) acc.set(item.path, { path: item.path, meta: record.meta } as Menu);
+      }
       menuMap.value = acc;
     } catch {
       menuMap.value = new Map();

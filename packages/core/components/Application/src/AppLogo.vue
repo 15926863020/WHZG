@@ -32,6 +32,11 @@
      * The title is also displayed when the menu is collapsed
      */
     alwaysShowTitle: { type: Boolean },
+    /**
+     * 点品牌名时落地页（门户工程传入用户端工作台；后台菜单里不再单列「门户」）。
+     * 不传则沿用 JeeSite 原有的首页口径。
+     */
+    homePath: { type: String, default: '' },
   });
 
   const { getCollapsedShowTitle } = useMenuSetting();
@@ -57,7 +62,7 @@
   ]);
 
   function goHome() {
-    go(userStore.getUserInfo.homePath || PageEnum.BASE_HOME);
+    go(props.homePath || userStore.getUserInfo.homePath || PageEnum.BASE_HOME);
   }
 </script>
 <style lang="less">

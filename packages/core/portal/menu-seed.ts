@@ -1,19 +1,23 @@
 /**
  * 门户菜单种子 → JeeSite 路由树。
- * 数据源：packages/core/portal/menu-seed.json，两层结构：
- * 1 个门户分组 + 6 个后台分组（component 为 /portal/common/pass-through →
- * JeeSite 用 LAYOUT 渲染成子菜单），组内共 40 个末级页面：
- * 门户 13 页（与 web/src/router/menu.ts 逐项对应，已剔除「我的待办」
- * 「待阅详情」，补入 /profile）+ 后台 27 页。
+ * 数据源：packages/core/portal/menu-seed.json，**与主分支完全同构的三层结构**：
  *
- * 后台 6 组 = 主分支真实后端下发的 **5 个一级菜单**（组织管理 / 权限管理 /
+ * - 顶栏一级「系统管理 `/sys`」（component 为 /portal/common/pass-through，
+ *   JeeSite 用 LAYOUT 渲染）→ 其下 6 个分组 → 组内 27 个末级页面。
+ * - 顶栏一级「门户 `/portal`」标记为 hidden（**后台顶栏不出现「门户」菜单**，
+ *   用户点 logo 名称回用户端）；其下 13 个门户页面仍注册为路由，
+ *   由 PortalLayout 的顶栏消费。合计 40 个末级页面。
+ *
+ * 6 个分组 = 主分支真实后端下发的 **5 个一级菜单**（组织管理 / 权限管理 /
  * 系统设置 / 系统监控 / 消息推送，2026-12-03 用 system 账号登录
  * GET /mh/a/menuRoute 抓取核对）+ 门户侧新增的「门户管理」（数据目录配置、
  * 数据源接入、数据申请审批、应用授权、应用分类、首页模块配置 6 页）。
+ * 图标一律用主分支的 `icon-*` / `fa fa-*` 口径，交给基座 Icon 组件渲染；
+ * 门户顶栏的 4 个自绘图标改由 navConfig 固定，避免两套命名空间串味。
  *
- * 口径说明：早期版本把后台 23 页平铺在一个「系统管理」父节点下，与真实
- * 后端登录后的侧边栏对不上；现按后端同口径分组，且不再单列「任务调度」
- * （后端把作业监控放在系统监控组内）。
+ * 口径说明：早期版本把后台 23 页平铺在单一父节点下、后又把 6 组直接提到顶栏，
+ * 都与真实后端「顶栏一个系统管理 + 左侧分组折叠树」对不上；现按后端同口径收敛，
+ * 且不再单列「任务调度」（后端把作业监控放在系统监控组内）。
  *
  * 仅用于 mock：GET /a/menuRoute 返回 MENU_TREE，由 permission store 走
  * transformObjToRoute → transformRouteToMenu 建路由与菜单。
@@ -62,8 +66,15 @@ function seedToRoute(i: SeedItem): AppRouteRecordRaw {
 
 export const MENU_TREE: AppRouteRecordRaw[] = groups.map(seedToRoute);
 
-/** 摊平后的 40 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
-const LEAVES: SeedItem[] = groups.flatMap((g) => (g.children?.length ? g.children : [g]));
+/** 摊平后的 40 个末级页面：可见性与计数一律按叶子算，不含分组节点（现在是三层树） */
+function collectLeaves(items: SeedItem[], acc: SeedItem[] = []): SeedItem[] {
+  items.forEach((item) => {
+    if (item.children?.length) collectLeaves(item.children, acc);
+    else acc.push(item);
+  });
+  return acc;
+}
+const LEAVES: SeedItem[] = collectLeaves(groups);
 
 /** 门户原分层 → JeeSite 角色编码对应关系（仅作实现参考，真实授权在角色体系里配） */
 const LAYER_MAP: Record<SeedRole, string[]> = {
