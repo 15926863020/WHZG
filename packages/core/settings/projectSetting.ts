@@ -9,7 +9,7 @@ import {
   SettingButtonPositionEnum,
   SessionTimeoutProcessingEnum,
 } from '@jeesite/core/enums/appEnum';
-import { SIDE_BAR_BG_COLOR_LIST } from './designSetting';
+import { SIDE_BAR_BG_COLOR_LIST, HEADER_PRESET_BG_COLOR_LIST } from './designSetting';
 import { primaryColor } from '@jeesite/vite/theme/themeConfig';
 
 // ! You need to clear the browser cache after the change
@@ -55,8 +55,8 @@ const setting: ProjectConfig = {
 
   // Header configuration
   headerSetting: {
-    // header bg color
-    bgColor: '#ffffff',
+    // header bg color：与主分支一致，用预设蓝色（#1951be），白色是第 8 个预设
+    bgColor: HEADER_PRESET_BG_COLOR_LIST[0],
     // Fixed at the top
     fixed: true,
     // Whether to show top

@@ -5,6 +5,7 @@ import type { ProjectConfig } from '@jeesite/types/config';
 
 import { PROJ_CFG_KEY } from '@jeesite/core/enums/cacheEnum';
 import projectSetting from '@jeesite/core/settings/projectSetting';
+import { HEADER_PRESET_BG_COLOR_LIST } from '@jeesite/core/settings/designSetting';
 
 import { updateHeaderBgColor, updateSidebarBgColor } from '@jeesite/core/logics/theme/updateBackground';
 import { updateColorWeak } from '@jeesite/core/logics/theme/updateColorWeak';
@@ -29,13 +30,26 @@ export function initAppConfigStore() {
   let projCfg: ProjectConfig = Persistent.getLocal(PROJ_CFG_KEY) as ProjectConfig;
   projCfg = deepMerge(projectSetting, projCfg || {});
   const darkMode = appStore.getDarkMode;
-  const {
+  let {
     colorWeak,
     grayMode,
     themeColor,
     headerSetting: { bgColor: headerBgColor } = {},
     menuSetting: { bgColor } = {},
   } = projCfg;
+  /**
+   * 早期版本把后台顶栏写成纯白，并随 setProjectConfig 持久化到了本地缓存；
+   * 只改默认配置对已经访问过的浏览器不生效。这里把缓存里的「白色」识别为
+   * 旧默认值，强制回落到当前默认（主分支预设蓝 #1951be），并纠正缓存值。
+   *
+   * 注意：deepMerge 会原地修改第一个参数，上面 `deepMerge(projectSetting, projCfg)`
+   * 之后 projectSetting 已被缓存值污染，所以默认值必须从不可变的预设常量取。
+   */
+  const defaultHeaderBg = HEADER_PRESET_BG_COLOR_LIST[0];
+  if (headerBgColor && ['#fff', '#ffffff'].includes(headerBgColor.toLowerCase()) && defaultHeaderBg) {
+    projCfg = deepMerge(projCfg, { headerSetting: { bgColor: defaultHeaderBg } });
+    headerBgColor = defaultHeaderBg;
+  }
   try {
     if (themeColor && themeColor !== primaryColor) {
       changeTheme(themeColor).then();
