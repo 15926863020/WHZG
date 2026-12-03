@@ -1,10 +1,15 @@
 /**
  * 门户菜单种子 → JeeSite 路由树。
  * 数据源：packages/core/portal/menu-seed.json，两层结构：
- * 门户 / 系统管理 两个分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
+ * 1 个门户分组 + 6 个后台分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
  * 组内 36 个末级页面：门户 13 页（与 web/src/router/menu.ts 逐项对应，
- * 已剔除「我的待办」「待阅详情」，补入 /profile）+ 系统管理 23 页
- * （JeeSite 原生 sys/job/msg/state 视图，组织/用户/菜单/角色/租户等）。
+ * 已剔除「我的待办」「待阅详情」，补入 /profile）+ 后台 23 页
+ * （JeeSite 原生 sys/job/msg/state 视图）。
+ *
+ * 后台 23 页的**分组口径与真实后端一致**（组织管理 / 权限管理 / 系统设置 /
+ * 系统监控 / 消息推送 / 任务调度），不再是「系统管理」单一父节点下平铺；
+ * 早期版本按平铺写，导致本地预览与真实后端登录后的侧边栏结构对不上。
+ *
  * 仅用于 mock：GET /a/menuRoute 返回 MENU_TREE，由 permission store 走
  * transformObjToRoute → transformRouteToMenu 建路由与菜单。
  */

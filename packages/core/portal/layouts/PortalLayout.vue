@@ -239,10 +239,16 @@
     navItems.value.filter((item) => item.side === 'right' && (!isDistrict.value || item.districtVisible)),
   );
 
-  /** 菜单里存在系统管理分组（或任一带 `/sys/` 前缀的页面）才显示后台管理 */
+  /**
+   * 后台分组的一级前缀：真实后端把系统管理拆成组织/权限/设置/监控/消息/任务六组，
+   * 除 `/sys/*` 外还有 `/msg/*`、`/job/*`、`/state/*`，任一命中即视为拥有后台入口。
+   */
+  const ADMIN_PREFIXES = [PORTAL_ADMIN_PATH, '/msg', '/job', '/state'];
+
+  /** 菜单里存在任一带后台前缀的页面才显示后台管理 */
   const hasAdminEntry = computed(() => {
     for (const key of menuMap.value.keys()) {
-      if (key === PORTAL_ADMIN_PATH || key.startsWith(`${PORTAL_ADMIN_PATH}/`)) return true;
+      if (ADMIN_PREFIXES.some((p) => key === p || key.startsWith(`${p}/`))) return true;
     }
     return false;
   });

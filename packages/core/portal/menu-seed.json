@@ -157,19 +157,19 @@
     ]
   },
   {
-    "menuName": "系统管理",
-    "menuHref": "/sys",
+    "menuName": "组织管理",
+    "menuHref": "/sys/org",
     "component": "/portal/common/pass-through",
     "redirect": "/sys/company/index",
-    "menuIcon": "setting",
+    "menuIcon": "org",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生系统管理 23 页 | 组织/用户/菜单/角色/权限/租户等",
+    "menuRemarks": "JeeSite 原生 | 公司、机构、岗位、员工",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
       {
-        "menuName": "组织管理",
+        "menuName": "公司管理",
         "menuHref": "/sys/company/index",
         "component": "/sys/company/index",
         "menuIcon": "org",
@@ -191,6 +191,17 @@
         "menuTarget": ""
       },
       {
+        "menuName": "岗位管理",
+        "menuHref": "/sys/post/list",
+        "component": "/sys/post/list",
+        "menuIcon": "users",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 岗位",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
         "menuName": "员工用户",
         "menuHref": "/sys/empUser/index",
         "component": "/sys/empUser/index",
@@ -200,7 +211,21 @@
         "menuRemarks": "JeeSite 原生 | 用户管理",
         "menuUrl": "",
         "menuTarget": ""
-      },
+      }
+    ]
+  },
+  {
+    "menuName": "权限管理",
+    "menuHref": "/sys/perm",
+    "component": "/portal/common/pass-through",
+    "redirect": "/sys/role/list",
+    "menuIcon": "shield",
+    "roles": "MANAGE",
+    "hidden": false,
+    "menuRemarks": "JeeSite 原生 | 角色、菜单、安全管理员、租户",
+    "menuUrl": "",
+    "menuTarget": "",
+    "children": [
       {
         "menuName": "角色管理",
         "menuHref": "/sys/role/list",
@@ -224,24 +249,49 @@
         "menuTarget": ""
       },
       {
-        "menuName": "区域管理",
-        "menuHref": "/sys/area/index",
-        "component": "/sys/area/index",
-        "menuIcon": "map",
+        "menuName": "安全管理员",
+        "menuHref": "/sys/secAdmin/list",
+        "component": "/sys/secAdmin/list",
+        "menuIcon": "shield",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 行政区划",
+        "menuRemarks": "JeeSite 原生 | 安全管理员",
         "menuUrl": "",
         "menuTarget": ""
       },
       {
-        "menuName": "岗位管理",
-        "menuHref": "/sys/post/list",
-        "component": "/sys/post/list",
-        "menuIcon": "users",
+        "menuName": "租户管理",
+        "menuHref": "/sys/corpAdmin/list",
+        "component": "/sys/corpAdmin/list",
+        "menuIcon": "tenant",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 岗位",
+        "menuRemarks": "JeeSite 原生 | 租户管理员",
+        "menuUrl": "",
+        "menuTarget": ""
+      }
+    ]
+  },
+  {
+    "menuName": "系统设置",
+    "menuHref": "/sys/setting",
+    "component": "/portal/common/pass-through",
+    "redirect": "/sys/config/list",
+    "menuIcon": "setting",
+    "roles": "MANAGE",
+    "hidden": false,
+    "menuRemarks": "JeeSite 原生 | 参数、字典、区域、模块、语言",
+    "menuUrl": "",
+    "menuTarget": "",
+    "children": [
+      {
+        "menuName": "参数配置",
+        "menuHref": "/sys/config/list",
+        "component": "/sys/config/list",
+        "menuIcon": "setting",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 系统参数",
         "menuUrl": "",
         "menuTarget": ""
       },
@@ -257,13 +307,13 @@
         "menuTarget": ""
       },
       {
-        "menuName": "参数配置",
-        "menuHref": "/sys/config/list",
-        "component": "/sys/config/list",
-        "menuIcon": "setting",
+        "menuName": "区域管理",
+        "menuHref": "/sys/area/index",
+        "component": "/sys/area/index",
+        "menuIcon": "map",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 系统参数",
+        "menuRemarks": "JeeSite 原生 | 行政区划",
         "menuUrl": "",
         "menuTarget": ""
       },
@@ -275,6 +325,42 @@
         "roles": "MANAGE",
         "hidden": false,
         "menuRemarks": "JeeSite 原生 | 模块",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "语言管理",
+        "menuHref": "/sys/lang/list",
+        "component": "/sys/lang/list",
+        "menuIcon": "file",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 多语言",
+        "menuUrl": "",
+        "menuTarget": ""
+      }
+    ]
+  },
+  {
+    "menuName": "系统监控",
+    "menuHref": "/sys/monitor",
+    "component": "/portal/common/pass-through",
+    "redirect": "/sys/online/list",
+    "menuIcon": "dashboard",
+    "roles": "MANAGE",
+    "hidden": false,
+    "menuRemarks": "JeeSite 原生 | 在线用户、操作/访问日志、缓存/服务器监控",
+    "menuUrl": "",
+    "menuTarget": "",
+    "children": [
+      {
+        "menuName": "在线用户",
+        "menuHref": "/sys/online/list",
+        "component": "/sys/online/list",
+        "menuIcon": "users",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 在线会话",
         "menuUrl": "",
         "menuTarget": ""
       },
@@ -301,49 +387,41 @@
         "menuTarget": ""
       },
       {
-        "menuName": "在线用户",
-        "menuHref": "/sys/online/list",
-        "component": "/sys/online/list",
-        "menuIcon": "users",
+        "menuName": "缓存监控",
+        "menuHref": "/state/cache/index",
+        "component": "/state/cache/index",
+        "menuIcon": "database",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 在线会话",
+        "menuRemarks": "JeeSite 原生 | 缓存监控",
         "menuUrl": "",
         "menuTarget": ""
       },
       {
-        "menuName": "安全管理员",
-        "menuHref": "/sys/secAdmin/list",
-        "component": "/sys/secAdmin/list",
-        "menuIcon": "shield",
+        "menuName": "服务器监控",
+        "menuHref": "/state/server/index",
+        "component": "/state/server/index",
+        "menuIcon": "dashboard",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 安全管理员",
+        "menuRemarks": "JeeSite 原生 | 服务器监控",
         "menuUrl": "",
         "menuTarget": ""
-      },
-      {
-        "menuName": "租户管理",
-        "menuHref": "/sys/corpAdmin/list",
-        "component": "/sys/corpAdmin/list",
-        "menuIcon": "tenant",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 租户管理员",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "语言管理",
-        "menuHref": "/sys/lang/list",
-        "component": "/sys/lang/list",
-        "menuIcon": "file",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 多语言",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
+      }
+    ]
+  },
+  {
+    "menuName": "消息推送",
+    "menuHref": "/msg",
+    "component": "/portal/common/pass-through",
+    "redirect": "/msg/msgInner/list",
+    "menuIcon": "message",
+    "roles": "MANAGE",
+    "hidden": false,
+    "menuRemarks": "JeeSite 原生 | 站内消息、推送任务、消息模板",
+    "menuUrl": "",
+    "menuTarget": "",
+    "children": [
       {
         "menuName": "站内消息",
         "menuHref": "/msg/msgInner/list",
@@ -376,7 +454,21 @@
         "menuRemarks": "JeeSite 原生 | 消息模板",
         "menuUrl": "",
         "menuTarget": ""
-      },
+      }
+    ]
+  },
+  {
+    "menuName": "任务调度",
+    "menuHref": "/job",
+    "component": "/portal/common/pass-through",
+    "redirect": "/job/list",
+    "menuIcon": "refresh",
+    "roles": "MANAGE",
+    "hidden": false,
+    "menuRemarks": "JeeSite 原生 | 定时任务、任务日志",
+    "menuUrl": "",
+    "menuTarget": "",
+    "children": [
       {
         "menuName": "定时任务",
         "menuHref": "/job/list",
@@ -396,28 +488,6 @@
         "roles": "MANAGE",
         "hidden": false,
         "menuRemarks": "JeeSite 原生 | 任务执行日志",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "缓存监控",
-        "menuHref": "/state/cache/index",
-        "component": "/state/cache/index",
-        "menuIcon": "database",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 缓存监控",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "服务器监控",
-        "menuHref": "/state/server/index",
-        "component": "/state/server/index",
-        "menuIcon": "dashboard",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 服务器监控",
         "menuUrl": "",
         "menuTarget": ""
       }
