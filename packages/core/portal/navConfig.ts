@@ -26,8 +26,14 @@ export const PORTAL_NAV_CONFIG: PortalNavConfig[] = [
   { path: '/apps', title: '应用入口', side: 'right', districtVisible: true },
 ];
 
-/** 后台管理入口：JeeSite 系统管理分组，菜单里存在才显示 */
+/** 后台管理入口：JeeSite 系统管理分组，菜单里存在才显示（权限门槛仍由 JeeSite 菜单决定） */
 export const PORTAL_ADMIN_PATH = '/sys';
+
+/**
+ * 后台管理实际落地地址：门户本身不承载后台页面，点「后台管理」直接开已上线的管理系统。
+ * 与源门户一致用新窗口打开，避免把用户端门户替换掉。
+ */
+export const PORTAL_ADMIN_URL = 'http://192.168.100.43:8706/home/sys/office/index';
 
 /** 走门户布局（顶栏一体化）的路由前缀；其余路由仍用基座默认布局（侧边栏 + 多页签） */
 export const PORTAL_ROUTE_PREFIXES = [

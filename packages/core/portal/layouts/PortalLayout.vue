@@ -44,15 +44,16 @@
             <PortalIcon :name="item.icon" :size="14" />
             <span>{{ item.title }}</span>
           </component>
-          <RouterLink
+          <a
             v-if="hasAdminEntry"
-            :to="adminTarget"
+            :href="PORTAL_ADMIN_URL"
+            target="_blank"
+            rel="noopener"
             class="tab tab-admin"
-            :class="{ 'is-on': isActive('/admin') || activeTop === adminPath }"
           >
             <PortalIcon name="setting" :size="14" />
             <span>后台管理</span>
-          </RouterLink>
+          </a>
         </nav>
 
         <div class="top-right">
@@ -187,7 +188,7 @@
   import PageLayout from '@jeesite/core/layouts/page/index.vue';
   import PortalBrandPlate from '@jeesite/core/portal/components/PortalBrandPlate.vue';
   import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
-  import { PORTAL_ADMIN_PATH, PORTAL_NAV_CONFIG, topSegment } from '@jeesite/core/portal/navConfig';
+  import { PORTAL_ADMIN_PATH, PORTAL_ADMIN_URL, PORTAL_NAV_CONFIG, topSegment } from '@jeesite/core/portal/navConfig';
   import { changePassword, fetchProfile, resetPassword } from '@jeesite/core/portal/api/auth';
   import { getMenus } from '@jeesite/core/router/menus';
   import type { Menu } from '@jeesite/core/router/types';
@@ -235,18 +236,12 @@
     navItems.value.filter((item) => item.side === 'right' && (!isDistrict.value || item.districtVisible)),
   );
 
-  const adminPath = PORTAL_ADMIN_PATH;
   /** 菜单里存在系统管理分组（或任一带 `/sys/` 前缀的页面）才显示后台管理 */
   const hasAdminEntry = computed(() => {
     for (const key of menuMap.value.keys()) {
       if (key === PORTAL_ADMIN_PATH || key.startsWith(`${PORTAL_ADMIN_PATH}/`)) return true;
     }
     return false;
-  });
-  /** 分组节点的 redirect 由框架菜单转换时带上（Menu 类型未声明，这里显式取） */
-  const adminTarget = computed(() => {
-    const node = menuMap.value.get(PORTAL_ADMIN_PATH) as unknown as { redirect?: string } | undefined;
-    return node?.redirect || `${PORTAL_ADMIN_PATH}/company/index`;
   });
 
   /* ---------- 外链页（如「一张图」）：直接铺 iframe ---------- */

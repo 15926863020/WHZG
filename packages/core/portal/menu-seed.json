@@ -63,7 +63,7 @@
         "roles": "ALL",
         "hidden": false,
         "menuRemarks": "E 外链跳转 | I4 | 用户端/一张图/一张图.md",
-        "menuUrl": "http://192.168.101.238:18080/onemap_base/#/map",
+        "menuUrl": "http://192.168.101.238:18080/onemap_base/",
         "menuTarget": "_blank"
       },
       {
