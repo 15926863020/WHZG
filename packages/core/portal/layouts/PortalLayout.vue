@@ -19,6 +19,7 @@
             :rel="item.external ? 'noopener' : undefined"
             class="tab"
             :class="{ 'is-on': !item.external && isActive(item.path) }"
+            @click="item.external ? onExternalClick($event, item.external) : undefined"
           >
             <PortalIcon :name="item.icon" :size="14" />
             <span>{{ item.title }}</span>
@@ -40,6 +41,7 @@
             :rel="item.external ? 'noopener' : undefined"
             class="tab"
             :class="{ 'is-on': !item.external && isActive(item.path) }"
+            @click="item.external ? onExternalClick($event, item.external) : undefined"
           >
             <PortalIcon :name="item.icon" :size="14" />
             <span>{{ item.title }}</span>
@@ -50,6 +52,7 @@
             target="_blank"
             rel="noopener"
             class="tab tab-admin"
+            @click="onExternalClick($event, PORTAL_ADMIN_URL)"
           >
             <PortalIcon name="setting" :size="14" />
             <span>后台管理</span>
@@ -253,6 +256,29 @@
 
   function isActive(path: string) {
     return activeTop.value === path;
+  }
+
+  /**
+   * 外链菜单（一张图 / 后台管理）打开方式：
+   * 优先新窗口；内嵌预览面板和弹窗拦截会让 `target="_blank"` 静默失效（点了没有任何反应），
+   * 所以这里主动 `window.open`，拿不到窗口句柄时退回当前窗口打开，保证点击一定有反馈。
+   */
+  function onExternalClick(event: MouseEvent, url: string) {
+    // 右键、中键、带修饰键（新标签/新窗口）一律交给浏览器默认行为
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const win = window.open(url, '_blank');
+    if (win) {
+      try {
+        win.opener = null;
+      } catch {
+        /* 跨域窗口不可写，忽略 */
+      }
+      event.preventDefault();
+      return;
+    }
+    // 被拦截：当前窗口打开，避免「点了没反应」
+    event.preventDefault();
+    window.location.assign(url);
   }
 
   /* ---------- 日期与天气 ---------- */
