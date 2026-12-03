@@ -1,14 +1,22 @@
 <template>
-  <div class="jeesite-login relative h-full w-full bg-light-400 px-4">
+  <div class="jeesite-login login-bg relative h-full w-full bg-light-400 px-4">
     <div class="relative mx-auto h-full py-2 container">
       <div class="h-full flex">
         <div class="h-full w-full flex flex-col overflow-y-auto overflow-x-hidden py-5 lg:my-0 lg:h-auto lg:py-0">
-          <div class="jeesite-login-form enter-x relative mx-auto my-auto">
+          <div class="jeesite-login-form login-card enter-x relative mx-auto my-auto">
             <div class="logo">
               <img src="../../../../assets/images/logoIcon.png" alt="" />
               <span>{{ title }}</span>
             </div>
-            <Tabs v-if="getShow" :activeKey="getLoginState as unknown as string" @change="handleChange">
+            <div class="login-head">
+              <h2>欢迎登录</h2>
+              <p>数字住更综合管理平台 · 政务内部应用</p>
+            </div>
+            <!-- 一期只开账号登录：手机验证码登录关闭时直接渲染表单，不留单个页签的空壳 -->
+            <template v-if="!SHOW_MOBILE_LOGIN">
+              <LoginForm v-if="getShow" @demo-mode="demoMode = $event" />
+            </template>
+            <Tabs v-else-if="getShow" :activeKey="getLoginState as unknown as string" @change="handleChange">
               <TabPane :key="LoginStateEnum.LOGIN" :tab="t('sys.login.signInFormTitle')">
                 <LoginForm @demo-mode="demoMode = $event" />
               </TabPane>
@@ -17,7 +25,7 @@
               </TabPane>
             </Tabs>
             <ForgetPasswordForm :demoMode="demoMode" />
-            <RegisterForm :demoMode="demoMode" />
+            <RegisterForm v-if="SHOW_REGISTER" :demoMode="demoMode" />
           </div>
         </div>
       </div>
@@ -34,6 +42,7 @@
   import { useGlobSetting } from '@jeesite/core/hooks/setting';
   import { Tabs, TabPane } from 'antdv-next';
   import { useI18n } from '@jeesite/core/hooks/web/useI18n';
+  import { SHOW_MOBILE_LOGIN, SHOW_REGISTER } from '@jeesite/core/portal/loginConfig';
   import { LoginStateEnum, useLoginState } from './useLogin';
 
   const LoginForm = createAsyncComponent(() => import('./LoginForm.vue'), { loading: true });
@@ -88,6 +97,8 @@
   const demoMode = ref(false);
 </script>
 <style lang="less">
+  @import '@jeesite/core/portal/styles/login.css';
+
   @logo-prefix-cls: ~'jeesite-app-logo';
   @countdown-prefix-cls: ~'jeesite-countdown-input';
   @dark-bg: #293146;

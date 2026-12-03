@@ -2,19 +2,6 @@
   <div v-if="getShow">
     <!-- <div class="jeesite-login-title">{{ t('sys.login.signInFormTitle') }}</div> -->
     <Form class="enter-x" :model="formData" :rules="getFormRules" ref="formRef" @keypress.enter="handleLogin">
-      <div class="mb-4 text-center text-sm text-red" v-if="demoMode">
-        💡提示：当前您连接的后端服务，可能是
-        <a class="!text-red" href="https://vue.jeesite.com" target="_blank"> vue.jeesite.com </a> <br />
-        这是一个演示服务器，请进入文档：《
-        <a
-          class="!text-red"
-          href="https://jeesite.com/docs/vue-install-deploy/#%E9%85%8D%E7%BD%AE%E5%90%8E%E7%AB%AF%E6%8E%A5%E5%8F%A3"
-          target="_blank"
-        >
-          配置服务端接口
-        </a>
-        》
-      </div>
       <FormItem name="account" class="enter-x">
         <Input
           v-model:value="formData.account"
@@ -52,7 +39,13 @@
           {{ t('sys.login.loginButton') }}
         </Button>
         <div class="jeesite-login-links">
-          <Button type="link" size="small" class="!px-0" @click="setLoginState(LoginStateEnum.REGISTER)">
+          <Button
+            v-if="SHOW_REGISTER"
+            type="link"
+            size="small"
+            class="!px-0"
+            @click="setLoginState(LoginStateEnum.REGISTER)"
+          >
             {{ t('sys.login.registerButton') }}
           </Button>
           <Button type="link" size="small" class="!px-0" @click="setLoginState(LoginStateEnum.RESET_PASSWORD)">
@@ -75,6 +68,7 @@
   import { LoginStateEnum, useLoginState, useFormRules, useFormValid } from './useLogin';
   import { userInfoApi } from '@jeesite/core/api/sys/login';
   import { ValidCode } from '@jeesite/core/components/ValidCode';
+  import { SHOW_REGISTER } from '@jeesite/core/portal/loginConfig';
 
   const InputPassword = Input.Password;
   const { t } = useI18n();

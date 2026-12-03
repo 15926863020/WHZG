@@ -90,8 +90,8 @@ export default {
     loginSuccessDesc: '欢迎回来',
 
     // placeholder
-    loginAccountPlaceholder: '请输入您在注册时填写的登录名',
-    loginPasswordPlaceholder: '请输入您的密码',
+    loginAccountPlaceholder: '请输入手机号',
+    loginPasswordPlaceholder: '请输入密码',
     accountPlaceholder: '请输入账号',
     userNamePlaceholder: '请输入姓名',
     passwordPlaceholder: '请输入密码',

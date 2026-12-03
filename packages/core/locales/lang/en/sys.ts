@@ -90,7 +90,7 @@ export default {
     loginSuccessDesc: 'Welcome back',
 
     // placeholder
-    loginAccountPlaceholder: 'Please enter the login name you registered',
+    loginAccountPlaceholder: 'Please enter your phone number',
     loginPasswordPlaceholder: 'Please enter your password',
     accountPlaceholder: 'Please input username',
     passwordPlaceholder: 'Please input password',

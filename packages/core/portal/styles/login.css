@@ -1,0 +1,97 @@
+/**
+ * 门户登录页视觉（Task 17）
+ * 只换皮：背景图 + 白色卡片 + 渐变主按钮 + 品牌位，不改 JeeSite 的登录逻辑与校验。
+ * 选择器统一带 .login-bg 前缀，权重高于 layouts/views/login/Login.vue 里的 less 规则。
+ */
+
+.jeesite-login.login-bg {
+  background: url('@jeesite/core/portal/assets/login-bg.png') center / cover no-repeat, #eff4fb;
+}
+
+/* 卡片：420px，圆角 14，浅蓝投影，与门户卡片一致 */
+.login-bg .jeesite-login-form.login-card {
+  width: 420px;
+  max-width: 100%;
+  padding: 32px 32px 26px;
+  border: 1px solid #e5edf9;
+  border-radius: 14px;
+  background-color: #fff;
+  box-shadow: 0 12px 40px rgba(26, 117, 255, 0.1);
+}
+
+/* 品牌位：从「卡片正上方悬空」改为卡片内正常流 */
+.login-bg .login-card .logo {
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: none;
+  margin-bottom: 20px;
+}
+
+.login-bg .login-card .logo > img {
+  width: 30px;
+  min-width: 30px;
+  margin-right: 8px;
+}
+
+.login-bg .login-card .logo > span {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #1f2d3d;
+}
+
+/* 卡片标题：与源登录面板一致（欢迎登录 + 一行副标） */
+.login-bg .login-card .login-head {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.login-bg .login-card .login-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #1f2d3d;
+}
+
+.login-bg .login-card .login-head p {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #7a8ca0;
+}
+
+/* 输入框：less 里的 min-width: 360px 会把 420px 卡片顶破，这里收回来 */
+.login-bg .login-card input:not([type='checkbox']) {
+  min-width: 0;
+}
+
+.login-bg .login-card .ant-form-item {
+  margin-bottom: 18px;
+}
+
+/* 主按钮：门户渐变蓝，40px 高 */
+.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary {
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #1a75ff, #4892ff);
+  box-shadow: 0 6px 16px rgba(26, 117, 255, 0.24);
+}
+
+.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary:hover,
+.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary:focus {
+  background: linear-gradient(135deg, #1567e8, #3c86f5);
+}
+
+/* 底部链接（忘记密码 / 注册）保持门户主色 */
+.login-bg .login-card .jeesite-login-links .ant-btn-link {
+  color: var(--primary-color, #1a75ff);
+  font-size: 13px;
+}
+
+/* 页脚：浅蓝背景上用深灰，避免白字看不清 */
+.login-bg .jeesite-login-footer {
+  color: #5b6b7c;
+}
