@@ -1,5 +1,8 @@
 <template>
-  <Layout class="jeesite-default-layout" v-bind="lockEvents">
+  <!-- 用户端门户路由：换成源门户的一体化顶栏外壳（内容区仍由基座 PageLayout 渲染）。
+       管理端等其余路由继续走基座默认布局（侧边栏 + 多页签）。 -->
+  <PortalLayout v-if="isPortalLayout" />
+  <Layout v-else class="jeesite-default-layout" v-bind="lockEvents">
     <LayoutFeatures />
     <LayoutHeader fixed v-if="getShowFullHeaderRef" />
     <Layout :class="[layoutClass]">
@@ -15,8 +18,10 @@
 
 <script lang="ts" setup name="DefaultLayout">
   import { computed, unref } from 'vue';
+  import { useRoute } from 'vue-router';
   import { Layout } from 'antdv-next';
   import { createAsyncComponent } from '@jeesite/core/utils/factory/createAsyncComponent';
+  import { isPortalRoute } from '@jeesite/core/portal/navConfig';
 
   import LayoutHeader from './header/index.vue';
   import LayoutContent from './content/index.vue';
@@ -30,8 +35,13 @@
   import { useAppInject } from '@jeesite/core/hooks/web/useAppInject';
   import { switchSkin } from '@jeesite/core/api/sys/login';
 
+  const PortalLayout = createAsyncComponent(() => import('@jeesite/core/portal/layouts/PortalLayout.vue'));
+
   const LayoutFeatures = createAsyncComponent(() => import('@jeesite/core/layouts/default/feature/index.vue'));
   const LayoutFooter = createAsyncComponent(() => import('@jeesite/core/layouts/default/footer/index.vue'));
+
+  const route = useRoute();
+  const isPortalLayout = computed(() => isPortalRoute(route.path));
 
   const { getIsMobile } = useAppInject();
   const { getShowFullHeaderRef } = useHeaderSetting();

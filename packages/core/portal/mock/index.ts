@@ -93,7 +93,10 @@ const handlers: Record<string, Handler> = {
     return null
   },
 
-  'GET /auth/demo-accounts': () => DEMO_ACCOUNTS,
+  // 演示账号列表带**当前**密码：改密 / 找回密码后 passwords 里被覆盖，
+  // 登录页的本地校验按这份最新值判断，否则改完密码就登不回去
+  'GET /auth/demo-accounts': () =>
+    DEMO_ACCOUNTS.map((item) => ({ ...item, password: currentPassword(item.account) })),
 
   'GET /auth/profile': ({ query }) => {
     const user = USERS.find((item) => item.id === String(query.userId ?? ''))
