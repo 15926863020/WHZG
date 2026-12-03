@@ -32,9 +32,10 @@ export const mockLoginResult = {
   roleList: [{ roleCode: 'portal_user', roleName: '市级用户' }],
   postList: [],
   user: {
-    userCode: 'mock',
-    loginCode: 'mock',
-    userName: '演示用户',
+    // 与门户演示数据同一身份（U-0001 王建国）：个人中心 /auth/profile?userId=U-0001 才能取到部门、岗位
+    userCode: 'U-0001',
+    loginCode: '13800000001',
+    userName: '王建国',
     avatarUrl: '',
     homePath: '/workbench',
   },

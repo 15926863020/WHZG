@@ -177,7 +177,8 @@
   }
 
   function handleAccountCenter() {
-    go('/account/center');
+    // 门户个人中心页（Task 16）：原 /account/center 在基座里没有对应页面
+    go('/profile');
   }
 
   function handleModifyPwd() {
