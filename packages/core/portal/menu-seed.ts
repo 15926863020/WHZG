@@ -1,14 +1,19 @@
 /**
  * 门户菜单种子 → JeeSite 路由树。
  * 数据源：packages/core/portal/menu-seed.json，两层结构：
- * 1 个门户分组 + 6 个后台分组（component 为空 → JeeSite 用 LAYOUT 渲染成子菜单），
- * 组内 36 个末级页面：门户 13 页（与 web/src/router/menu.ts 逐项对应，
- * 已剔除「我的待办」「待阅详情」，补入 /profile）+ 后台 23 页
- * （JeeSite 原生 sys/job/msg/state 视图）。
+ * 1 个门户分组 + 6 个后台分组（component 为 /portal/common/pass-through →
+ * JeeSite 用 LAYOUT 渲染成子菜单），组内共 40 个末级页面：
+ * 门户 13 页（与 web/src/router/menu.ts 逐项对应，已剔除「我的待办」
+ * 「待阅详情」，补入 /profile）+ 后台 27 页。
  *
- * 后台 23 页的**分组口径与真实后端一致**（组织管理 / 权限管理 / 系统设置 /
- * 系统监控 / 消息推送 / 任务调度），不再是「系统管理」单一父节点下平铺；
- * 早期版本按平铺写，导致本地预览与真实后端登录后的侧边栏结构对不上。
+ * 后台 6 组 = 主分支真实后端下发的 **5 个一级菜单**（组织管理 / 权限管理 /
+ * 系统设置 / 系统监控 / 消息推送，2026-12-03 用 system 账号登录
+ * GET /mh/a/menuRoute 抓取核对）+ 门户侧新增的「门户管理」（数据目录配置、
+ * 数据源接入、数据申请审批、应用授权、应用分类、首页模块配置 6 页）。
+ *
+ * 口径说明：早期版本把后台 23 页平铺在一个「系统管理」父节点下，与真实
+ * 后端登录后的侧边栏对不上；现按后端同口径分组，且不再单列「任务调度」
+ * （后端把作业监控放在系统监控组内）。
  *
  * 仅用于 mock：GET /a/menuRoute 返回 MENU_TREE，由 permission store 走
  * transformObjToRoute → transformRouteToMenu 建路由与菜单。
@@ -57,7 +62,7 @@ function seedToRoute(i: SeedItem): AppRouteRecordRaw {
 
 export const MENU_TREE: AppRouteRecordRaw[] = groups.map(seedToRoute);
 
-/** 摊平后的 36 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
+/** 摊平后的 40 个末级页面：可见性与计数一律按叶子算，不含分组节点 */
 const LEAVES: SeedItem[] = groups.flatMap((g) => (g.children?.length ? g.children : [g]));
 
 /** 门户原分层 → JeeSite 角色编码对应关系（仅作实现参考，真实授权在角色体系里配） */

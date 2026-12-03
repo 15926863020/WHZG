@@ -46,17 +46,10 @@
             <PortalIcon :name="item.icon" :size="14" />
             <span>{{ item.title }}</span>
           </component>
-          <a
-            v-if="hasAdminEntry"
-            :href="PORTAL_ADMIN_URL"
-            target="_blank"
-            rel="noopener"
-            class="tab tab-admin"
-            @click="onExternalClick($event, PORTAL_ADMIN_URL)"
-          >
+          <RouterLink v-if="hasAdminEntry" :to="adminEntryPath" class="tab tab-admin">
             <PortalIcon name="setting" :size="14" />
             <span>后台管理</span>
-          </a>
+          </RouterLink>
         </nav>
 
         <div class="top-right">
@@ -191,7 +184,7 @@
   import PageLayout from '@jeesite/core/layouts/page/index.vue';
   import PortalBrandPlate from '@jeesite/core/portal/components/PortalBrandPlate.vue';
   import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
-  import { PORTAL_ADMIN_PATH, PORTAL_ADMIN_URL, PORTAL_NAV_CONFIG, topSegment } from '@jeesite/core/portal/navConfig';
+  import { PORTAL_ADMIN_PATH, PORTAL_NAV_CONFIG, topSegment } from '@jeesite/core/portal/navConfig';
   import { changePassword, fetchProfile, resetPassword } from '@jeesite/core/portal/api/auth';
   import { getMenus } from '@jeesite/core/router/menus';
   import type { Menu } from '@jeesite/core/router/types';
@@ -240,18 +233,28 @@
   );
 
   /**
-   * 后台分组的一级前缀：真实后端把系统管理拆成组织/权限/设置/监控/消息/任务六组，
-   * 除 `/sys/*` 外还有 `/msg/*`、`/job/*`、`/state/*`，任一命中即视为拥有后台入口。
+   * 后台分组的一级前缀：与主分支真实后端下发的 5 个菜单分组对齐
+   * （组织管理 `/sys/org`、权限管理 `/sys/perm`、系统设置 `/sys/setting`、
+   * 系统监控 `/sys/monitor`、消息推送 `/msg`），另有门户侧新增的
+   * 门户管理 `/portalAdmin`，以及组内落到的 `/job`、`/state`。
+   * 任一命中即视为拥有后台入口。
    */
-  const ADMIN_PREFIXES = [PORTAL_ADMIN_PATH, '/msg', '/job', '/state'];
+  const ADMIN_PREFIXES = [PORTAL_ADMIN_PATH, '/msg', '/job', '/state', '/portalAdmin'];
+
+  /**
+   * 点「后台管理」落地的首个后台菜单。
+   * 不再跳外链 `PORTAL_ADMIN_URL`：后台路由就在本应用内，站内直接进，
+   * 因此取菜单里第一个命中后台前缀的路径（当前为 `/sys/org`，其 redirect 落到用户管理）。
+   */
+  const adminEntryPath = computed(() => {
+    for (const key of menuMap.value.keys()) {
+      if (ADMIN_PREFIXES.some((p) => key === p || key.startsWith(`${p}/`))) return key;
+    }
+    return '';
+  });
 
   /** 菜单里存在任一带后台前缀的页面才显示后台管理 */
-  const hasAdminEntry = computed(() => {
-    for (const key of menuMap.value.keys()) {
-      if (ADMIN_PREFIXES.some((p) => key === p || key.startsWith(`${p}/`))) return true;
-    }
-    return false;
-  });
+  const hasAdminEntry = computed(() => !!adminEntryPath.value);
 
   /* ---------- 外链页（如「一张图」）：直接铺 iframe ---------- */
   const frameSrc = computed(() => (route.meta.frameSrc as string) || '');
@@ -265,7 +268,7 @@
   }
 
   /**
-   * 外链菜单（一张图 / 后台管理）一律**新开标签页**。
+   * 外链菜单（如「一张图」）一律**新开标签页**。
    * `target="_blank"` 在部分内嵌预览 / 弹窗被拦截的环境里会静默失效，所以主动 `window.open`；
    * 拿不到窗口句柄时**不劫持当前窗口**（用户要求原页面保持不动），只提示放开弹窗。
    */

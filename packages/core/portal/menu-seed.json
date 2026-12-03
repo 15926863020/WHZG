@@ -160,27 +160,27 @@
     "menuName": "组织管理",
     "menuHref": "/sys/org",
     "component": "/portal/common/pass-through",
-    "redirect": "/sys/company/index",
+    "redirect": "/sys/empUser/index",
     "menuIcon": "org",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 公司、机构、岗位、员工",
+    "menuRemarks": "JeeSite 原生 | 用户、机构、岗位",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
       {
-        "menuName": "公司管理",
-        "menuHref": "/sys/company/index",
-        "component": "/sys/company/index",
-        "menuIcon": "org",
+        "menuName": "用户管理",
+        "menuHref": "/sys/empUser/index",
+        "component": "/sys/empUser/index",
+        "menuIcon": "users",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 公司（组织主体）",
+        "menuRemarks": "JeeSite 原生 | 员工用户",
         "menuUrl": "",
         "menuTarget": ""
       },
       {
-        "menuName": "机构部门",
+        "menuName": "机构管理",
         "menuHref": "/sys/office/index",
         "component": "/sys/office/index",
         "menuIcon": "org",
@@ -200,17 +200,6 @@
         "menuRemarks": "JeeSite 原生 | 岗位",
         "menuUrl": "",
         "menuTarget": ""
-      },
-      {
-        "menuName": "员工用户",
-        "menuHref": "/sys/empUser/index",
-        "component": "/sys/empUser/index",
-        "menuIcon": "users",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 用户管理",
-        "menuUrl": "",
-        "menuTarget": ""
       }
     ]
   },
@@ -222,7 +211,7 @@
     "menuIcon": "shield",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 角色、菜单、安全管理员、租户",
+    "menuRemarks": "JeeSite 原生 | 角色、管理员、审计",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
@@ -238,18 +227,7 @@
         "menuTarget": ""
       },
       {
-        "menuName": "菜单管理",
-        "menuHref": "/sys/menu/index",
-        "component": "/sys/menu/index",
-        "menuIcon": "setting",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 菜单与权限点",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "安全管理员",
+        "menuName": "二级管理员",
         "menuHref": "/sys/secAdmin/list",
         "component": "/sys/secAdmin/list",
         "menuIcon": "shield",
@@ -260,13 +238,24 @@
         "menuTarget": ""
       },
       {
-        "menuName": "租户管理",
+        "menuName": "租户管理员",
         "menuHref": "/sys/corpAdmin/list",
         "component": "/sys/corpAdmin/list",
         "menuIcon": "tenant",
         "roles": "MANAGE",
         "hidden": false,
         "menuRemarks": "JeeSite 原生 | 租户管理员",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "安全审计",
+        "menuHref": "/sys/audit/list",
+        "component": "/sys/audit/list",
+        "menuIcon": "log",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 访问审计",
         "menuUrl": "",
         "menuTarget": ""
       }
@@ -280,12 +269,34 @@
     "menuIcon": "setting",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 参数、字典、区域、模块、语言",
+    "menuRemarks": "JeeSite 原生 | 菜单、模块、参数、字典、区划、多语言",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
       {
-        "menuName": "参数配置",
+        "menuName": "菜单管理",
+        "menuHref": "/sys/menu/index",
+        "component": "/sys/menu/index",
+        "menuIcon": "setting",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 菜单与权限点",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "模块管理",
+        "menuHref": "/sys/module/list",
+        "component": "/sys/module/list",
+        "menuIcon": "layers",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 模块",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "参数设置",
         "menuHref": "/sys/config/list",
         "component": "/sys/config/list",
         "menuIcon": "setting",
@@ -307,9 +318,9 @@
         "menuTarget": ""
       },
       {
-        "menuName": "区域管理",
-        "menuHref": "/sys/area/index",
-        "component": "/sys/area/index",
+        "menuName": "行政区划",
+        "menuHref": "/sys/area/list",
+        "component": "/sys/area/list",
         "menuIcon": "map",
         "roles": "MANAGE",
         "hidden": false,
@@ -318,18 +329,7 @@
         "menuTarget": ""
       },
       {
-        "menuName": "模块管理",
-        "menuHref": "/sys/module/list",
-        "component": "/sys/module/list",
-        "menuIcon": "layers",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 模块",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "语言管理",
+        "menuName": "国际化管理",
         "menuHref": "/sys/lang/list",
         "component": "/sys/lang/list",
         "menuIcon": "file",
@@ -349,7 +349,7 @@
     "menuIcon": "dashboard",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 在线用户、操作/访问日志、缓存/服务器监控",
+    "menuRemarks": "JeeSite 原生 | 在线用户、日志、缓存、服务器、作业",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
@@ -365,24 +365,13 @@
         "menuTarget": ""
       },
       {
-        "menuName": "操作日志",
+        "menuName": "访问日志",
         "menuHref": "/sys/log/list",
         "component": "/sys/log/list",
         "menuIcon": "log",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 操作日志",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "访问日志",
-        "menuHref": "/sys/audit/list",
-        "component": "/sys/audit/list",
-        "menuIcon": "log",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 访问审计",
+        "menuRemarks": "JeeSite 原生 | 操作/访问日志",
         "menuUrl": "",
         "menuTarget": ""
       },
@@ -407,6 +396,17 @@
         "menuRemarks": "JeeSite 原生 | 服务器监控",
         "menuUrl": "",
         "menuTarget": ""
+      },
+      {
+        "menuName": "作业监控",
+        "menuHref": "/job/list",
+        "component": "/job/list",
+        "menuIcon": "refresh",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 定时任务",
+        "menuUrl": "",
+        "menuTarget": ""
       }
     ]
   },
@@ -414,38 +414,38 @@
     "menuName": "消息推送",
     "menuHref": "/msg",
     "component": "/portal/common/pass-through",
-    "redirect": "/msg/msgInner/list",
+    "redirect": "/msg/msgPush/list",
     "menuIcon": "message",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 站内消息、推送任务、消息模板",
+    "menuRemarks": "JeeSite 原生 | 推送消息、消息模板",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
       {
-        "menuName": "站内消息",
-        "menuHref": "/msg/msgInner/list",
-        "component": "/msg/msgInner/list",
-        "menuIcon": "message",
-        "roles": "MANAGE",
-        "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 站内信",
-        "menuUrl": "",
-        "menuTarget": ""
-      },
-      {
-        "menuName": "推送任务",
+        "menuName": "未完成消息",
         "menuHref": "/msg/msgPush/list",
         "component": "/msg/msgPush/list",
         "menuIcon": "message",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 消息推送",
+        "menuRemarks": "JeeSite 原生 | 待推送",
         "menuUrl": "",
         "menuTarget": ""
       },
       {
-        "menuName": "消息模板",
+        "menuName": "已完成消息",
+        "menuHref": "/msg/msgPush/done",
+        "component": "/msg/msgPush/list",
+        "menuIcon": "message",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "JeeSite 原生 | 已推送",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "消息模板管理",
         "menuHref": "/msg/msgTemplate/list",
         "component": "/msg/msgTemplate/list",
         "menuIcon": "file",
@@ -458,36 +458,80 @@
     ]
   },
   {
-    "menuName": "任务调度",
-    "menuHref": "/job",
+    "menuName": "门户管理",
+    "menuHref": "/portalAdmin",
     "component": "/portal/common/pass-through",
-    "redirect": "/job/list",
-    "menuIcon": "refresh",
+    "redirect": "/portalAdmin/catalog",
+    "menuIcon": "setting",
     "roles": "MANAGE",
     "hidden": false,
-    "menuRemarks": "JeeSite 原生 | 定时任务、任务日志",
+    "menuRemarks": "门户侧配置 | 数据目录、应用授权、首页模块",
     "menuUrl": "",
     "menuTarget": "",
     "children": [
       {
-        "menuName": "定时任务",
-        "menuHref": "/job/list",
-        "component": "/job/list",
-        "menuIcon": "refresh",
+        "menuName": "数据目录配置",
+        "menuHref": "/portalAdmin/catalog",
+        "component": "/portal/common/coming-soon",
+        "menuIcon": "database",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 定时任务",
+        "menuRemarks": "门户管理 | 数据目录编目、字段与共享属性",
         "menuUrl": "",
         "menuTarget": ""
       },
       {
-        "menuName": "任务日志",
-        "menuHref": "/job/jobLog/list",
-        "component": "/job/jobLog/list",
+        "menuName": "数据源接入",
+        "menuHref": "/portalAdmin/datasource",
+        "component": "/portal/common/coming-soon",
+        "menuIcon": "database",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "门户管理 | 数据源登记与连通测试",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "数据申请审批",
+        "menuHref": "/portalAdmin/dataApply",
+        "component": "/portal/common/coming-soon",
         "menuIcon": "log",
         "roles": "MANAGE",
         "hidden": false,
-        "menuRemarks": "JeeSite 原生 | 任务执行日志",
+        "menuRemarks": "门户管理 | 共享申请受理与授权",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "应用授权",
+        "menuHref": "/portalAdmin/app",
+        "component": "/portal/common/coming-soon",
+        "menuIcon": "shield",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "门户管理 | 应用可见范围与授权",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "应用分类",
+        "menuHref": "/portalAdmin/appCategory",
+        "component": "/portal/common/coming-soon",
+        "menuIcon": "layers",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "门户管理 | 应用分类维护",
+        "menuUrl": "",
+        "menuTarget": ""
+      },
+      {
+        "menuName": "首页模块配置",
+        "menuHref": "/portalAdmin/homeModule",
+        "component": "/portal/common/coming-soon",
+        "menuIcon": "home",
+        "roles": "MANAGE",
+        "hidden": false,
+        "menuRemarks": "门户管理 | 工作台首页模块与布局",
         "menuUrl": "",
         "menuTarget": ""
       }
