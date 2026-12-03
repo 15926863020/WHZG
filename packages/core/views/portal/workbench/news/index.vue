@@ -74,7 +74,7 @@ onMounted(load);
               <AppIcon name="search" :size="15" />
             </template>
             <template #suffix>
-              <Button type="primary" size="small" @click="search">搜索</Button>
+              <Button type="primary" size="small" :auto-insert-space="false" @click="search">搜索</Button>
             </template>
           </Input>
         </div>
