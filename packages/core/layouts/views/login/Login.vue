@@ -1,90 +1,204 @@
 <template>
-  <div class="jeesite-login login-bg relative h-full w-full bg-light-400 px-4">
-    <div class="relative mx-auto h-full py-2 container">
-      <div class="h-full flex">
-        <div class="h-full w-full flex flex-col overflow-y-auto overflow-x-hidden py-5 lg:my-0 lg:h-auto lg:py-0">
-          <div class="jeesite-login-form login-card enter-x relative mx-auto my-auto">
-            <div class="logo">
-              <img src="../../../../assets/images/logoIcon.png" alt="" />
-              <span>{{ title }}</span>
-            </div>
-            <div class="login-head">
-              <h2>欢迎登录</h2>
-              <p>数字住更综合管理平台 · 政务内部应用</p>
-            </div>
-            <!-- 一期只开账号登录：手机验证码登录关闭时直接渲染表单，不留单个页签的空壳 -->
-            <template v-if="!SHOW_MOBILE_LOGIN">
-              <LoginForm v-if="getShow" @demo-mode="demoMode = $event" />
-            </template>
-            <Tabs v-else-if="getShow" :activeKey="getLoginState as unknown as string" @change="handleChange">
-              <TabPane :key="LoginStateEnum.LOGIN" :tab="t('sys.login.signInFormTitle')">
-                <LoginForm @demo-mode="demoMode = $event" />
-              </TabPane>
-              <TabPane :key="LoginStateEnum.MOBILE" :tab="t('sys.login.mobileSignInFormTitle')">
-                <MobileForm :demoMode="demoMode" />
-              </TabPane>
-            </Tabs>
-            <ForgetPasswordForm :demoMode="demoMode" />
-            <RegisterForm v-if="SHOW_REGISTER" :demoMode="demoMode" />
+  <div class="portal-scope portal-login">
+    <header class="brand">
+      <AppLogo size="md" :show-title="false" sub="武汉市住房和城市更新局" />
+    </header>
+
+    <section class="hero">
+      <h1>数字住更综合管理平台</h1>
+      <ul class="feats">
+        <li v-for="item in FEATS" :key="item.t">
+          <span class="ic"><AppIcon :name="item.i" :size="20" /></span>
+          <div>
+            <strong>{{ item.t }}</strong>
+            <em>{{ item.d }}</em>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>欢迎登录</h2>
+        <p>数字住更综合管理平台 · 政务内部应用</p>
+      </div>
+
+      <div class="seg tabs3">
+        <button
+          v-for="item in TABS"
+          :key="item.k"
+          type="button"
+          class="seg-item"
+          :class="{ 'is-active': tab === item.k }"
+          @click="switchTab(item.k)"
+        >
+          {{ item.n }}
+        </button>
+      </div>
+
+      <!-- 账号登录 -->
+      <form v-if="tab === 'account'" class="form" @submit.prevent="submitAccount">
+        <label class="field" :class="{ 'is-err': accountErr.account }">
+          <AppIcon name="user" :size="17" />
+          <input v-model.trim="accountForm.account" placeholder="请输入手机号 / 工号" autocomplete="username" />
+        </label>
+        <p v-if="accountErr.account" class="err">{{ accountErr.account }}</p>
+
+        <label class="field" :class="{ 'is-err': accountErr.password }">
+          <AppIcon name="key" :size="17" />
+          <input
+            v-model="accountForm.password"
+            :type="showPassword ? 'text' : 'password'"
+            placeholder="请输入密码"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="eye"
+            :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+            @click="showPassword = !showPassword"
+          >
+            <AppIcon :name="showPassword ? 'eye' : 'eyeOff'" :size="17" />
+          </button>
+        </label>
+        <p v-if="accountErr.password" class="err">{{ accountErr.password }}</p>
+
+        <div class="row2">
+          <label class="field grow" :class="{ 'is-err': accountErr.captcha }">
+            <AppIcon name="shield" :size="17" />
+            <input v-model.trim="accountForm.captcha" maxlength="4" placeholder="请输入动态验证码" />
+          </label>
+          <AppCaptcha ref="captchaRef" :w="104" :h="44" @change="captchaCode = $event" />
+        </div>
+        <p v-if="accountErr.captcha" class="err">{{ accountErr.captcha }}</p>
+
+        <div class="opts">
+          <label class="check">
+            <input v-model="rememberAccount" type="checkbox" />
+            <span>记住密码</span>
+          </label>
+          <button type="button" class="link" @click="forgotOpen = true">忘记密码？</button>
+        </div>
+
+        <button class="btn btn-primary submit" type="submit" :disabled="loading">
+          {{ loading ? '正在校验身份…' : '登 录' }}
+        </button>
+      </form>
+
+      <!-- 短信登录 -->
+      <form v-else class="form" @submit.prevent="submitSms">
+        <label class="field" :class="{ 'is-err': smsErr.phone }">
+          <AppIcon name="phone" :size="17" />
+          <input v-model.trim="smsForm.phone" maxlength="11" inputmode="numeric" placeholder="请输入政务手机号" />
+          <span class="pre">+86</span>
+        </label>
+        <p v-if="smsErr.phone" class="err">{{ smsErr.phone }}</p>
+
+        <label class="field" :class="{ 'is-err': smsErr.code }">
+          <AppIcon name="mail" :size="17" />
+          <input v-model.trim="smsForm.code" maxlength="6" inputmode="numeric" placeholder="请输入 6 位短信验证码" />
+          <button type="button" class="code-btn" :disabled="smsCountdown > 0 || smsSending" @click="sendSms">
+            {{ smsCountdown > 0 ? `${smsCountdown} 秒后重发` : smsSending ? '发送中…' : '获取验证码' }}
+          </button>
+        </label>
+        <p v-if="smsErr.code" class="err">{{ smsErr.code }}</p>
+        <p v-if="smsTip" class="tip">{{ smsTip }}</p>
+
+        <div class="opts">
+          <label class="check">
+            <input v-model="rememberPhone" type="checkbox" />
+            <span>记住手机号</span>
+          </label>
+          <span class="muted">连续 5 次错误将锁定账号 30 分钟</span>
+        </div>
+
+        <button class="btn btn-primary submit" type="submit" :disabled="loading">
+          {{ loading ? '正在校验身份…' : '登 录' }}
+        </button>
+      </form>
+
+      <div class="demo">
+        <span>演示账号</span>
+        <button v-for="item in demoAccounts" :key="item.account" type="button" class="chip" @click="fill(item)">
+          {{ item.account }}<u>／{{ item.roleName }}</u>
+        </button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>政务内网访问 · 建议使用 Chrome / Edge 最新版本浏览器</span>
+    </footer>
+
+    <!-- 找回密码 -->
+    <Modal
+      :open="forgotOpen"
+      :width="440"
+      :footer="null"
+      centered
+      wrap-class-name="forget-modal-wrap"
+      @cancel="closeForgot"
+    >
+      <template #title>
+        <div>
+          <div class="fm-title">找回密码</div>
+          <div class="fm-sub">通过绑定手机号验证身份后重置登录密码</div>
+        </div>
+      </template>
+
+      <div v-if="forgotDone" class="fm-done">
+        <AppIcon name="check" :size="34" />
+        <h3>密码已重置</h3>
+        <p>请使用新密码登录，建议尽快在个人中心再次修改。</p>
+        <button class="fm-btn fm-btn-primary" type="button" @click="closeForgot">返回登录</button>
+      </div>
+
+      <form v-else class="fm-stack" @submit.prevent="submitForgot">
+        <div class="fm-cell">
+          <label>绑定手机号<i>*</i></label>
+          <input v-model.trim="forgotForm.phone" maxlength="11" placeholder="11 位手机号" />
+        </div>
+        <div class="fm-cell">
+          <label>短信验证码<i>*</i></label>
+          <div class="fm-with-btn">
+            <input v-model.trim="forgotForm.code" maxlength="6" placeholder="6 位验证码" />
+            <button type="button" class="fm-btn-ghost" :disabled="forgotCountdown > 0" @click="sendForgotCode">
+              {{ forgotCountdown > 0 ? `${forgotCountdown} 秒` : '获取验证码' }}
+            </button>
           </div>
         </div>
+        <div class="fm-cell">
+          <label>新密码<i>*</i></label>
+          <input v-model="forgotForm.pwd" type="password" placeholder="8-16 位，含大小写字母与数字" />
+        </div>
+        <div class="fm-cell">
+          <label>确认新密码<i>*</i></label>
+          <input v-model="forgotForm.pwd2" type="password" placeholder="再次输入新密码" />
+        </div>
+        <p v-if="forgotErr" class="fm-err">{{ forgotErr }}</p>
+      </form>
+
+      <div v-if="!forgotDone" class="fm-btns">
+        <button type="button" class="fm-btn fm-btn-plain" @click="closeForgot">取消</button>
+        <button type="button" class="fm-btn fm-btn-primary" @click="submitForgot">重置密码</button>
       </div>
-    </div>
-    <div class="jeesite-login-footer">
-      <p>为达到最佳体验效果，建议您使用谷歌浏览器或360浏览器极速模式</p>
-      <p>主办单位：武汉市住房和城市更新局</p>
-    </div>
+    </Modal>
   </div>
 </template>
+
 <script lang="ts" setup>
-  import { computed, ref, unref } from 'vue';
-  import { createAsyncComponent } from '@jeesite/core/utils/factory/createAsyncComponent';
-  import { useGlobSetting } from '@jeesite/core/hooks/setting';
-  import { Tabs, TabPane } from 'antdv-next';
-  import { useI18n } from '@jeesite/core/hooks/web/useI18n';
-  import { SHOW_MOBILE_LOGIN, SHOW_REGISTER } from '@jeesite/core/portal/loginConfig';
-  import { LoginStateEnum, useLoginState } from './useLogin';
-
-  const LoginForm = createAsyncComponent(() => import('./LoginForm.vue'), { loading: true });
-  const MobileForm = createAsyncComponent(() => import('./MobileForm.vue'));
-  const ForgetPasswordForm = createAsyncComponent(() => import('./ForgetPasswordForm.vue'));
-  const RegisterForm = createAsyncComponent(() => import('./RegisterForm.vue'));
-
-  const { t } = useI18n();
-  const { getLoginState, setLoginState } = useLoginState();
-
-  const getShow = computed(() => {
-    const lse = unref(getLoginState);
-    return lse === LoginStateEnum.LOGIN || lse === LoginStateEnum.MOBILE;
-  });
-
-  function handleChange(key: any) {
-    setLoginState(key);
-  }
-
-  /* import { onMounted } from 'vue';
-  import { useMessage } from '@jeesite/core/hooks/web/useMessage';
-  const { createConfirm } = useMessage();
-  onMounted(() => {
-    if (!import.meta.env.DEV) {
-      createConfirm({
-        content: [
-          '<div onclick="window.open(\'https://gitee.com/thinkgem/jeesite-vue\')">',
-          '进入 <strong style="color: #FF0036;">JeeSite Vue</strong> 源码仓库页面，',
-          '点右上角 <strong style="color: #FF0036;">Star</strong> 加星关注',
-          '</div>',
-        ].join(''),
-        width: 480,
-        iconType: 'info',
-        maskClosable: false,
-        cancelText: '我已 Star',
-        okText: '带我去 Star',
-        onOk: () => {
-          window.open('https://gitee.com/thinkgem/jeesite-vue');
-        },
-      });
-    }
-  }); */
+  /**
+   * 门户登录页：内容与登录方式对齐源门户 views/login/LoginView.vue
+   * （品牌位 + 平台能力说明 + 账号/短信双登录 + 动态验证码 + 记住账号 + 找回密码 + 演示账号）。
+   * 登录动作仍走基座 userStore.login，由它签发会话、建动态路由并跳转 homePath。
+   */
+  import { onMounted, reactive, ref } from 'vue';
+  import { Modal, message } from 'antdv-next';
+  import AppCaptcha from '@jeesite/core/portal/components/AppCaptcha.vue';
+  import AppIcon from '@jeesite/core/portal/components/AppIcon.vue';
+  import AppLogo from '@jeesite/core/portal/components/AppLogo.vue';
+  import { fetchDemoAccounts, type DemoAccount } from '@jeesite/core/portal/api/auth';
+  import { useUserStore } from '@jeesite/core/store/modules/user';
+  import { userInfoApi } from '@jeesite/core/api/sys/login';
 
   defineProps({
     sessionTimeout: {
@@ -92,239 +206,288 @@
     },
   });
 
-  const globSetting = useGlobSetting();
-  const title = computed(() => globSetting?.title ?? '');
-  const demoMode = ref(false);
-</script>
-<style lang="less">
-  @import '@jeesite/core/portal/styles/login.css';
+  type TabKey = 'account' | 'sms';
 
-  @logo-prefix-cls: ~'jeesite-app-logo';
-  @countdown-prefix-cls: ~'jeesite-countdown-input';
-  @dark-bg: #293146;
+  const TABS: { k: TabKey; n: string }[] = [
+    { k: 'account', n: '账号登录' },
+    { k: 'sms', n: '短信登录' },
+  ];
 
-  .jeesite-login {
-    min-height: 100%;
-    overflow: hidden;
-    //background-color: #f2fafd;
-    background: url('@jeesite/assets/images/login-bg.jpg') no-repeat center center fixed;
-    background-attachment: fixed;
-    background-size: cover;
-    .logo {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      text-align: center;
-      justify-content: center;
-      position: absolute;
-      top: -40%;
-      left: 50%;
-      transform: translateX(-50%);
-      > img {
-        margin-right: .6vw;
-        width: 2.6vw;
-        min-width: 28px;
-      }
-      span{
-        font-weight: bold;
-        font-size: 4vh;
-        color: #1f2d3d;
-      }
+  const FEATS = [
+    { i: 'shield', t: '统一认证', d: '市·区两级账号，权限分级授权' },
+    { i: 'grid', t: '统一入口', d: '5 类 14 个业务系统一处触达' },
+    { i: 'layers', t: '统一数据视图', d: '武汉 13 区地图一屏看全局' },
+    { i: 'spark', t: '统一智能能力', d: '政策问答、自然语言查数、数图联动' },
+  ];
+
+  const REMEMBER_KEY = 'whzg_remember';
+  const REMEMBER_PHONE_KEY = 'whzg_remember_phone';
+  const DEMO_SMS_CODE = '888888';
+  const DEMO_PASSWORD = '123456';
+
+  const userStore = useUserStore();
+
+  const tab = ref<TabKey>('account');
+  const loading = ref(false);
+  const showPassword = ref(false);
+  const demoAccounts = ref<DemoAccount[]>([]);
+
+  const captchaRef = ref<InstanceType<typeof AppCaptcha> | null>(null);
+  const captchaCode = ref('');
+
+  const accountForm = reactive({ account: '', password: '', captcha: '' });
+  const accountErr = reactive({ account: '', password: '', captcha: '' });
+  const rememberAccount = ref(false);
+
+  const smsForm = reactive({ phone: '', code: '' });
+  const smsErr = reactive({ phone: '', code: '' });
+  const rememberPhone = ref(false);
+  const smsSending = ref(false);
+  const smsCountdown = ref(0);
+  const smsTip = ref('');
+
+  const forgotOpen = ref(false);
+  const forgotDone = ref(false);
+  const forgotErr = ref('');
+  const forgotCountdown = ref(0);
+  const forgotForm = reactive({ phone: '', code: '', pwd: '', pwd2: '' });
+
+  function clearAccountErr() {
+    accountErr.account = '';
+    accountErr.password = '';
+    accountErr.captcha = '';
+  }
+
+  function clearSmsErr() {
+    smsErr.phone = '';
+    smsErr.code = '';
+  }
+
+  function switchTab(key: TabKey) {
+    tab.value = key;
+    clearAccountErr();
+    clearSmsErr();
+  }
+
+  function maskPhone(phone: string) {
+    return `${phone.slice(0, 3)}****${phone.slice(7)}`;
+  }
+
+  function persistRemember() {
+    if (rememberAccount.value) localStorage.setItem(REMEMBER_KEY, JSON.stringify({ account: accountForm.account }));
+    else localStorage.removeItem(REMEMBER_KEY);
+
+    if (rememberPhone.value) localStorage.setItem(REMEMBER_PHONE_KEY, smsForm.phone);
+    else localStorage.removeItem(REMEMBER_PHONE_KEY);
+  }
+
+  /** 统一登录出口：基座 login 内部会建路由并按 homePath 跳转 */
+  async function doLogin(username: string, password: string, validCode: string) {
+    const res = await userStore.login({ username, password, validCode, rememberMe: false });
+    if (res?.result !== 'true') {
+      message.error(res?.message || '登录失败，请重试');
+      return false;
     }
-    &-form {
-      width: 520px;
-      max-width: 100%;
-      transform: translateY(-8px);
-      margin: auto;
-      padding: 20px 40px 22px;
-      background-color: #fff;
-      box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
-      border-radius: 8px;
+    persistRemember();
+    return true;
+  }
 
-      @media (max-width: @screen-md) {
-        padding: 16px 20px 18px;
-      }
-
-      .ant-form-item {
-        margin-bottom: 16px;
-      }
-
-      .ant-tabs {
-        &-nav {
-          margin-bottom: 10px;
-          border-bottom: 1px solid #e8e8e8;
-
-          &::before {
-            border-bottom: 0;
-          }
-        }
-
-        &-tab {
-          padding: 0 4px 8px;
-          margin-right: 28px !important;
-
-          .ant-tabs-tab-btn {
-            font-size: 15px;
-            color: #595959;
-          }
-
-          &-active {
-            color: var(--primary-color);
-
-            .ant-tabs-tab-btn {
-              color: var(--primary-color);
-              font-weight: 600;
-            }
-          }
-        }
-
-        &-ink {
-          background-color: var(--primary-color) !important;
-          height: 2px;
-        }
-      }
+  async function submitAccount() {
+    clearAccountErr();
+    if (!accountForm.account) {
+      accountErr.account = '请输入账号 / 工号';
+      return;
     }
-
-    &-title {
-      margin-bottom: 16px;
-      color: #1f1f1f;
-      font-weight: 700;
-      font-size: 18px;
-      text-align: center;
+    if (!accountForm.password) {
+      accountErr.password = '请输入密码';
+      return;
     }
-
-    &-btn.ant-btn.ant-btn-primary {
-      height: 40px;
-      font-size: 15px;
-      background-color: var(--primary-color);
-      border-color: var(--primary-color);
-
-      &:hover,
-      &:focus,
-      &:active {
-        background-color: var(--ant-color-primary-hover, var(--primary-color));
-        border-color: var(--ant-color-primary-hover, var(--primary-color));
-      }
+    if (!accountForm.captcha) {
+      accountErr.captcha = '请输入动态验证码';
+      return;
+    }
+    if (accountForm.captcha.toUpperCase() !== captchaCode.value.toUpperCase()) {
+      accountForm.captcha = '';
+      captchaRef.value?.refresh();
+      accountErr.captcha = '验证码错误，请重新输入';
+      return;
     }
 
-    &-links {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 4px;
-
-      .ant-btn-link {
-        color: var(--primary-color);
-        font-size: 14px;
-
-        &:hover {
-          color: var(--ant-color-primary-hover, var(--primary-color));
-        }
+    /* 演示账号校验：与源门户一致，非演示账号 / 密码不符直接提示，不发起登录请求。
+       演示账号列表拉取失败时跳过本地校验，交给基座登录接口判断。 */
+    if (demoAccounts.value.length) {
+      const matched = demoAccounts.value.find((item) => item.account === accountForm.account);
+      if (!matched) {
+        accountErr.account = '该账号未开通门户权限，请使用下方演示账号';
+        return;
+      }
+      if (matched.password !== accountForm.password) {
+        accountForm.captcha = '';
+        captchaRef.value?.refresh();
+        accountErr.password = `账号或密码错误，演示密码为 ${DEMO_PASSWORD}`;
+        return;
       }
     }
 
-    &-footer {
-      position: absolute;
-      right: 0;
-      bottom: 12px;
-      left: 0;
-      color: #333;
-      font-size: 12px;
-      line-height: 20px;
-      text-align: center;
-
-      p {
-        margin: 0;
-      }
-    }
-
-    .@{logo-prefix-cls} {
-      // position: absolute;
-      // top: 12px;
-      // height: 30px;
-
-      &.logo {
-        margin-top: -110px;
-        padding-bottom: 80px;
-      }
-
-      &__title {
-        font-size: 18px;
-      }
-
-      img {
-        width: 32px;
-      }
-    }
-
-    .container {
-      max-width: 1280px;
-
-      .@{logo-prefix-cls} {
-        display: flex;
-        width: 60%;
-        height: 80px;
-
-        &__title {
-          font-size: 28px;
-          color: #eee;
-        }
-
-        img {
-          width: 48px;
-        }
-      }
-    }
-
-    &-sign-in-way {
-      .anticon,
-      .iconfont {
-        font-size: 28px;
-        color: #888;
-        cursor: pointer;
-
-        &:hover {
-          color: @primary-color;
-        }
-      }
-    }
-
-    input:not([type='checkbox']) {
-      min-width: 360px;
-
-      @media (max-width: @screen-xl) {
-        min-width: 320px;
-      }
-
-      @media (max-width: @screen-lg) {
-        min-width: 260px;
-      }
-
-      @media (max-width: @screen-md) {
-        min-width: 240px;
-      }
-
-      @media (max-width: @screen-sm) {
-        min-width: 160px;
-      }
-    }
-
-    .valid-code input {
-      min-width: auto;
-    }
-
-    .@{countdown-prefix-cls} input {
-      min-width: unset;
-    }
-
-    .ant-divider-inner-text {
-      font-size: 14px;
-      color: @text-color-secondary;
-    }
-
-    .ant-btn {
-      border-radius: 4px;
+    loading.value = true;
+    try {
+      await doLogin(accountForm.account, accountForm.password, accountForm.captcha);
+    } catch (err) {
+      accountForm.captcha = '';
+      captchaRef.value?.refresh();
+      accountErr.password = err instanceof Error ? err.message : '登录失败，请重试';
+    } finally {
+      loading.value = false;
     }
   }
+
+  async function sendSms() {
+    clearSmsErr();
+    if (!/^1[3-9]\d{9}$/.test(smsForm.phone)) {
+      smsErr.phone = '请输入正确的 11 位手机号';
+      return;
+    }
+    smsSending.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 420));
+    smsSending.value = false;
+    smsTip.value = `演示环境短信验证码为 ${DEMO_SMS_CODE}（已发送至 ${maskPhone(smsForm.phone)}）`;
+    smsCountdown.value = 60;
+    const timer = window.setInterval(() => {
+      smsCountdown.value -= 1;
+      if (smsCountdown.value <= 0) window.clearInterval(timer);
+    }, 1000);
+  }
+
+  async function submitSms() {
+    clearSmsErr();
+    if (!/^1[3-9]\d{9}$/.test(smsForm.phone)) {
+      smsErr.phone = '请输入正确的 11 位手机号';
+      return;
+    }
+    if (!/^\d{6}$/.test(smsForm.code)) {
+      smsErr.code = '请输入 6 位短信验证码';
+      return;
+    }
+    if (smsForm.code !== DEMO_SMS_CODE) {
+      smsErr.code = '验证码错误或已超时，请重新获取';
+      return;
+    }
+
+    const matched = demoAccounts.value.find((item) => item.account === smsForm.phone);
+    if (!matched) {
+      smsErr.code = '该手机号未开通门户账号，请使用下方演示账号';
+      return;
+    }
+
+    loading.value = true;
+    try {
+      await doLogin(matched.account, matched.password, '');
+    } catch (err) {
+      smsErr.code = err instanceof Error ? err.message : '登录失败，请重试';
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  function fill(item: DemoAccount) {
+    switchTab('account');
+    accountForm.account = item.account;
+    accountForm.password = item.password;
+    accountForm.captcha = captchaCode.value;
+  }
+
+  function resetForgot() {
+    forgotDone.value = false;
+    forgotErr.value = '';
+    forgotForm.phone = '';
+    forgotForm.code = '';
+    forgotForm.pwd = '';
+    forgotForm.pwd2 = '';
+  }
+
+  function closeForgot() {
+    forgotOpen.value = false;
+    resetForgot();
+  }
+
+  function sendForgotCode() {
+    forgotErr.value = '';
+    if (!/^1[3-9]\d{9}$/.test(forgotForm.phone)) {
+      forgotErr.value = '请填写正确的 11 位手机号';
+      return;
+    }
+    forgotCountdown.value = 60;
+    const timer = window.setInterval(() => {
+      forgotCountdown.value -= 1;
+      if (forgotCountdown.value <= 0) window.clearInterval(timer);
+    }, 1000);
+  }
+
+  function submitForgot() {
+    forgotErr.value = '';
+    if (!/^1[3-9]\d{9}$/.test(forgotForm.phone)) {
+      forgotErr.value = '请填写正确的 11 位手机号';
+      return;
+    }
+    if (!/^\d{6}$/.test(forgotForm.code)) {
+      forgotErr.value = '请填写 6 位短信验证码';
+      return;
+    }
+    if (forgotForm.code !== DEMO_SMS_CODE) {
+      forgotErr.value = `验证码错误（演示验证码 ${DEMO_SMS_CODE}）`;
+      return;
+    }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,16}$/.test(forgotForm.pwd)) {
+      forgotErr.value = '新密码需 8-16 位且含大小写字母与数字';
+      return;
+    }
+    if (forgotForm.pwd !== forgotForm.pwd2) {
+      forgotErr.value = '两次输入的新密码不一致';
+      return;
+    }
+    forgotDone.value = true;
+  }
+
+  onMounted(async () => {
+    /* 已登录（会话仍在）时直接进首页，与基座原登录页行为一致 */
+    try {
+      const res = await userInfoApi('none');
+      if (res?.result === 'true') {
+        await userStore.afterLoginAction(res, true);
+        return;
+      }
+      userStore.initPageCache(res);
+    } catch {
+      /* 探测失败不影响登录，继续渲染表单 */
+    }
+
+    try {
+      demoAccounts.value = await fetchDemoAccounts();
+    } catch {
+      demoAccounts.value = [];
+    }
+
+    const raw = localStorage.getItem(REMEMBER_KEY);
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw) as { account?: string };
+        if (saved.account) {
+          accountForm.account = saved.account;
+          rememberAccount.value = true;
+        }
+      } catch {
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+    }
+
+    const savedPhone = localStorage.getItem(REMEMBER_PHONE_KEY);
+    if (savedPhone) {
+      smsForm.phone = savedPhone;
+      rememberPhone.value = true;
+    }
+  });
+</script>
+
+<style lang="less">
+  @import '@jeesite/core/portal/styles/login.css';
 </style>

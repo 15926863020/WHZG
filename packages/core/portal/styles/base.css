@@ -41,8 +41,11 @@
   text-decoration: none;
 }
 
-/* 排除 antdv 组件按钮：.ant-btn 自带底色与边框，被这里重置会变成白字白底 */
-.portal-scope button:not(.ant-btn) {
+/* 排除 antdv 组件按钮：.ant-btn 自带底色与边框，被这里重置会变成白字白底。
+   这里用 :where() 把选择器权重压到 `.portal-scope` 一级（与源门户裸 button 重置等价），
+   否则 `.portal-scope button:not(.ant-btn)` 的权重会盖过 components.css 里的
+   `.portal-scope .btn-primary` / `.seg-item` / `.chip`，把带类名的按钮重置成白底。 */
+.portal-scope :where(button:not(.ant-btn)) {
   font: inherit;
   color: inherit;
   border: 0;

@@ -1,97 +1,653 @@
 /**
- * 门户登录页视觉（Task 17）
- * 只换皮：背景图 + 白色卡片 + 渐变主按钮 + 品牌位，不改 JeeSite 的登录逻辑与校验。
- * 选择器统一带 .login-bg 前缀，权重高于 layouts/views/login/Login.vue 里的 less 规则。
+ * 门户登录页版式（与源门户 views/login/LoginView.vue 对齐）
+ * 左侧品牌 + 平台能力说明，右侧登录面板：账号登录 / 短信登录双方式、动态验证码、
+ * 记住账号、忘记密码、演示账号一键填入。
+ *
+ * 变量来自 portal/styles/tokens.css（挂在 .portal-scope 上），本文件只负责版式；
+ * 按钮、分段控件、胶囊等公共控件沿用 components.css 的 .btn / .seg / .chip。
+ * 所有选择器统一带 .portal-login 前缀，避免污染全局。
  */
 
-.jeesite-login.login-bg {
-  background: url('@jeesite/core/portal/assets/login-bg.png') center / cover no-repeat, #eff4fb;
+.portal-login {
+  position: relative;
+  min-height: 100vh;
+  padding: clamp(20px, 3vh, 34px) clamp(24px, 4vw, 60px) clamp(20px, 4vh, 40px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 432px);
+  grid-template-rows: auto 1fr auto;
+  gap: 0 clamp(24px, 3vw, 48px);
+  overflow: hidden;
+  background-color: var(--bg-page);
+  background-image: url('@jeesite/core/portal/assets/login-bg.png');
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
 }
 
-/* 卡片：420px，圆角 14，浅蓝投影，与门户卡片一致 */
-.login-bg .jeesite-login-form.login-card {
-  width: 420px;
-  max-width: 100%;
-  padding: 32px 32px 26px;
-  border: 1px solid #e5edf9;
-  border-radius: 14px;
-  background-color: #fff;
-  box-shadow: 0 12px 40px rgba(26, 117, 255, 0.1);
+.portal-login .brand,
+.portal-login .hero,
+.portal-login .panel,
+.portal-login .foot {
+  position: relative;
+  z-index: 1;
 }
 
-/* 品牌位：从「卡片正上方悬空」改为卡片内正常流 */
-.login-bg .login-card .logo {
-  position: static;
-  transform: none;
-  width: auto;
-  max-width: none;
-  margin-bottom: 20px;
+.portal-login .brand {
+  grid-column: 1;
+  grid-row: 1;
 }
 
-.login-bg .login-card .logo > img {
-  width: 30px;
-  min-width: 30px;
-  margin-right: 8px;
+.portal-login .hero {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  padding-top: 66px;
 }
 
-.login-bg .login-card .logo > span {
-  font-size: 20px;
+.portal-login .hero h1 {
+  font-size: 62.4px;
+  font-weight: 900;
+  -webkit-text-stroke: 1.4px currentColor;
+  letter-spacing: 2px;
+  color: var(--brand-900);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.7);
+}
+
+.portal-login .hero h1::after {
+  content: '';
+  display: block;
+  width: 62px;
+  height: 5px;
+  margin-top: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-300));
+}
+
+.portal-login .feats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: clamp(12px, 1.5vw, 18px);
+  margin-top: clamp(28px, 4vh, 46px);
+  max-width: 600px;
+}
+
+@media (min-width: 1800px) {
+  .portal-login .feats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 1080px;
+  }
+}
+
+.portal-login .feats li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.portal-login .ic {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--brand);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(72, 146, 255, 0.2);
+  box-shadow: 0 4px 14px rgba(11, 47, 101, 0.1);
+}
+
+.portal-login .feats strong {
+  display: block;
+  font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #1f2d3d;
+  color: var(--ink-1);
 }
 
-/* 卡片标题：与源登录面板一致（欢迎登录 + 一行副标） */
-.login-bg .login-card .login-head {
-  margin-bottom: 20px;
+.portal-login .feats em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* ---------- 右侧登录面板 ---------- */
+.portal-login .panel {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  padding: 30px 32px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 24px 56px -18px rgba(16, 24, 40, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.portal-login .panel-head {
   text-align: center;
+  margin-bottom: 16px;
 }
 
-.login-bg .login-card .login-head h2 {
-  font-size: 20px;
+.portal-login .panel-head h2 {
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.5px;
-  color: #1f2d3d;
+  color: var(--ink-1);
 }
 
-.login-bg .login-card .login-head p {
+.portal-login .panel-head p {
   margin-top: 6px;
   font-size: 12.5px;
-  color: #7a8ca0;
+  color: var(--ink-3);
 }
 
-/* 输入框：less 里的 min-width: 360px 会把 420px 卡片顶破，这里收回来 */
-.login-bg .login-card input:not([type='checkbox']) {
+.portal-login .tabs3 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.portal-login .tabs3 .seg-item {
+  height: 30px;
+  font-size: 13px;
+  justify-content: center;
+}
+
+.portal-login .form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.portal-login .field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  transition: all 0.16s ease;
+}
+
+.portal-login .field:focus-within {
+  border-color: var(--brand-300);
+  background: #fff;
+  box-shadow: var(--ring);
+  color: var(--brand);
+}
+
+.portal-login .field.is-err {
+  border-color: var(--danger);
+  background: #fef7f7;
+}
+
+.portal-login .field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 14px;
+  color: var(--ink-1);
+}
+
+.portal-login .field input::placeholder {
+  color: var(--ink-4);
+}
+
+.portal-login .pre {
+  font-size: 14px;
+  color: var(--ink-3);
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.portal-login .eye {
+  color: var(--ink-4);
+}
+
+.portal-login .eye:hover {
+  color: var(--brand);
+}
+
+.portal-login .code-btn {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
+}
+
+.portal-login .code-btn:disabled {
+  color: var(--ink-4);
+  background: #f3f7fb;
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.portal-login .row2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.portal-login .row2 .grow {
+  flex: 1;
   min-width: 0;
 }
 
-.login-bg .login-card .ant-form-item {
-  margin-bottom: 18px;
+.portal-login .row2 .captcha {
+  flex: none;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  transition: border-color 0.16s ease;
 }
 
-/* 主按钮：门户渐变蓝，40px 高 */
-.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary {
-  height: 42px;
-  border: none;
-  border-radius: 8px;
+.portal-login .row2 .captcha:hover {
+  border-color: var(--brand-300);
+}
+
+.portal-login .err {
+  margin: 4px 0 0 2px;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.portal-login .tip {
+  margin: 6px 0 0 2px;
+  font-size: 14px;
+  color: var(--works);
+}
+
+.portal-login .opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.portal-login .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.portal-login .check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand);
+}
+
+.portal-login .muted {
+  color: var(--ink-4);
+  font-size: 14px;
+}
+
+.portal-login .link {
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.portal-login .link:hover {
+  text-decoration: underline;
+}
+
+.portal-login .submit {
+  height: 44px;
+  margin-top: 18px;
+  border-radius: 10px;
   font-size: 15px;
+  font-weight: 500;
   letter-spacing: 2px;
-  background: linear-gradient(135deg, #1a75ff, #4892ff);
-  box-shadow: 0 6px 16px rgba(26, 117, 255, 0.24);
 }
 
-.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary:hover,
-.login-bg .login-card .jeesite-login-btn.ant-btn.ant-btn-primary:focus {
-  background: linear-gradient(135deg, #1567e8, #3c86f5);
+.portal-login .submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
-/* 底部链接（忘记密码 / 注册）保持门户主色 */
-.login-bg .login-card .jeesite-login-links .ant-btn-link {
-  color: var(--primary-color, #1a75ff);
+/* 演示账号 */
+.portal-login .demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+.portal-login .demo > span {
+  grid-column: 1 / -1;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-bottom: 2px;
+}
+
+.portal-login .demo .chip {
+  height: 30px;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--brand-600);
+  font-weight: 500;
+}
+
+.portal-login .demo .chip u {
+  text-decoration: none;
+  color: var(--ink-4);
+  font-weight: 400;
+  margin-left: 3px;
+  white-space: nowrap;
+}
+
+.portal-login .demo .chip:hover {
+  border-color: var(--brand-300);
+  background: var(--brand-50);
+}
+
+/* 页脚 */
+.portal-login .foot {
+  grid-column: 1 / span 2;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* ---------- 找回密码弹窗 ---------- */
+/* Modal 传送到 body，够不到 .portal-scope 变量，这里按源弹窗视觉给显式颜色 */
+.forget-modal-wrap .ant-modal-container {
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 24px 56px -18px rgba(16, 24, 40, 0.28);
+}
+
+.forget-modal-wrap .ant-modal-header {
+  margin: 0;
+  padding: 18px 20px 12px;
+  border-bottom: 0;
+}
+
+.forget-modal-wrap .ant-modal-body {
+  padding: 0 20px 20px;
+}
+
+.forget-modal-wrap .fm-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f294a;
+}
+
+.forget-modal-wrap .fm-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: #6b7f9c;
+}
+
+.forget-modal-wrap .fm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.forget-modal-wrap .fm-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forget-modal-wrap .fm-cell > label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #41587a;
+}
+
+.forget-modal-wrap .fm-cell > label i {
+  color: #d64545;
+  font-style: normal;
+  margin-left: 2px;
+}
+
+.forget-modal-wrap .fm-cell input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #e5edf9;
+  background: #f8fbff;
+  outline: 0;
+  font-size: 14px;
+  color: #0f294a;
+}
+
+.forget-modal-wrap .fm-cell input:focus {
+  border-color: #a7c2f7;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(42, 107, 232, 0.16);
+}
+
+.forget-modal-wrap .fm-with-btn {
+  display: flex;
+  gap: 8px;
+}
+
+.forget-modal-wrap .fm-with-btn input {
+  flex: 1;
+  min-width: 0;
+}
+
+.forget-modal-wrap .fm-err {
+  margin: 0 0 0 2px;
   font-size: 13px;
+  color: #d64545;
 }
 
-/* 页脚：浅蓝背景上用深灰，避免白字看不清 */
-.login-bg .jeesite-login-footer {
-  color: #5b6b7c;
+.forget-modal-wrap .fm-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.forget-modal-wrap .fm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.forget-modal-wrap .fm-btn-plain {
+  color: #41587a;
+  background: #fff;
+  border-color: #e5edf9;
+}
+
+.forget-modal-wrap .fm-btn-plain:hover {
+  color: #0f294a;
+  border-color: #93a5bc;
+  background: #f8fbff;
+}
+
+.forget-modal-wrap .fm-btn-primary {
+  color: #fff;
+  background: #1d5bd6;
+}
+
+.forget-modal-wrap .fm-btn-primary:hover {
+  background: #15429e;
+}
+
+.forget-modal-wrap .fm-btn-ghost {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d5bd6;
+  background: #f1f5fe;
+  border: 1px solid #e3ecfd;
+  cursor: pointer;
+}
+
+.forget-modal-wrap .fm-btn-ghost:disabled {
+  color: #93a5bc;
+  background: #f3f7fb;
+  border-color: #e5edf9;
+  cursor: not-allowed;
+}
+
+.forget-modal-wrap .fm-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 10px 8px;
+  text-align: center;
+}
+
+.forget-modal-wrap .fm-done .icon {
+  color: #0f9d6b;
+  font-size: 34px;
+}
+
+.forget-modal-wrap .fm-done h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f294a;
+}
+
+.forget-modal-wrap .fm-done p {
+  margin: 0;
+  font-size: 14px;
+  color: #41587a;
+}
+
+.forget-modal-wrap .fm-done .fm-btn {
+  margin-top: 8px;
+  padding: 0 22px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1400px) {
+  .portal-login {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 410px);
+  }
+  .portal-login .hero h1 {
+    font-size: clamp(28px, 3.6vw, 44px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .portal-login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    padding: 20px 24px 24px;
+    gap: 0;
+  }
+  .portal-login .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .portal-login .hero {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 0;
+    padding-bottom: 16px;
+    align-self: start;
+  }
+  .portal-login .hero h1 {
+    font-size: clamp(24px, 5vw, 36px);
+  }
+  .portal-login .feats {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+    margin-top: 20px;
+  }
+  .portal-login .panel {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    max-width: 440px;
+    justify-self: center;
+    width: 100%;
+  }
+  .portal-login .foot {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
+
+@media (max-width: 600px) {
+  .portal-login {
+    padding: 12px 12px 16px;
+  }
+  .portal-login .hero h1 {
+    font-size: 24px;
+  }
+  .portal-login .feats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .portal-login .feats strong,
+  .portal-login .feats em {
+    font-size: 14px;
+  }
+  .portal-login .ic {
+    width: 36px;
+    height: 36px;
+  }
+  .portal-login .panel {
+    padding: 18px 16px 16px;
+    border-radius: 14px;
+  }
+  .portal-login .panel-head h2 {
+    font-size: 20px;
+  }
 }
