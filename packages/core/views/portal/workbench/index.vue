@@ -471,6 +471,7 @@ function toneOf(key: string) {
   width: 168px;
   font-size: 11px;
   color: var(--ink-4);
+  text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

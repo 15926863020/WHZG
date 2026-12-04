@@ -47,8 +47,14 @@
   align-items: center;
   gap: 8px;
 }
-/* 详情页页头：面包屑形态（配合 .page-head 使用） */
-.portal-scope .page-crumb-back {
+/* 页头路由栏：只放层级导航，不放返回按钮与操作控件（配合 .page-head 使用） */
+.portal-scope .page-crumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.portal-scope .page-crumb-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -57,8 +63,12 @@
   color: var(--ink-2);
   transition: color 0.16s ease;
 }
-.portal-scope .page-crumb-back:hover {
+.portal-scope .page-crumb-link:hover {
   color: var(--brand-600);
+}
+.portal-scope .page-crumb-arrow {
+  flex: none;
+  color: var(--ink-4);
 }
 .portal-scope .page-crumb-sep {
   color: var(--ink-4);
@@ -71,11 +81,11 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-1);
-}
-.portal-scope .page-crumb-note {
-  font-size: 11.5px;
-  letter-spacing: 0.4px;
-  color: var(--ink-4);
+  min-width: 0;
+  max-width: min(46vw, 560px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .portal-scope .stack {

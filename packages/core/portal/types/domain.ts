@@ -108,6 +108,9 @@ export interface MeetingSchedule {
 
 export type NewsCategory = '工作动态' | '通知公告' | '政策文件' | '行业观察'
 
+/** 资讯正文块：字符串为段落，对象为插图 */
+export type NewsContentBlock = string | { image: string; alt?: string }
+
 export interface NewsItem {
   id: string
   title: string
@@ -117,7 +120,7 @@ export interface NewsItem {
   publishedAt: string
   views: number
   tags: string[]
-  content: string[]
+  content: NewsContentBlock[]
 }
 
 /* ---- 数据目录 ---- */

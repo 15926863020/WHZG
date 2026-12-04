@@ -58,11 +58,20 @@ onMounted(load);
 <template>
   <div class="page portal-scope">
     <div class="page-head">
-      <h1 class="page-title">工作动态</h1>
-      <button type="button" class="page-crumb-back" @click="router.push('/workbench')">
-        <PortalIcon name="arrowLeft" :size="15" /> 返回工作台
-      </button>
-      <div class="page-actions">
+      <nav class="page-crumb-nav" aria-label="当前位置">
+        <button type="button" class="page-crumb-link" @click="router.push('/workbench')">
+          <PortalIcon name="home" :size="14" /> 工作台
+        </button>
+        <PortalIcon name="chevron-right" :size="12" class="page-crumb-arrow" />
+        <span class="page-crumb-current">工作动态</span>
+      </nav>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="chip-row">
+          <button type="button" class="chip is-active">全部</button>
+        </div>
         <div class="head-search">
           <Input
             v-model:value="keyword"
@@ -77,14 +86,6 @@ onMounted(load);
               <Button type="primary" size="small" :auto-insert-space="false" @click="search">搜索</Button>
             </template>
           </Input>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div class="chip-row">
-          <button type="button" class="chip is-active">全部</button>
         </div>
       </div>
 
@@ -131,6 +132,7 @@ onMounted(load);
 <style scoped>
 .head-search {
   width: 300px;
+  margin-left: auto;
 }
 .head-search :deep(.ant-input-affix-wrapper) {
   height: 36px;

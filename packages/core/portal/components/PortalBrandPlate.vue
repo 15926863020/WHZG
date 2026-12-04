@@ -27,7 +27,7 @@ withDefaults(defineProps<{ compact?: boolean; to?: string }>(), { compact: false
       />
     </svg>
 
-    <RouterLink :to="to" class="plate" aria-label="数字住更综合管理平台">
+    <RouterLink :to="to" class="plate" aria-label="数智住更综合管理平台">
       <svg class="plate-mark" width="31" height="31" viewBox="0 0 40 40" aria-hidden="true">
         <defs>
           <linearGradient id="whzg-plate-a" x1="0" y1="0" x2="1" y2="1">
@@ -60,7 +60,7 @@ withDefaults(defineProps<{ compact?: boolean; to?: string }>(), { compact: false
       </svg>
       <i class="plate-div" />
       <div class="plate-txt">
-        <strong>数字住更综合管理平台</strong>
+        <strong>数智住更综合管理平台</strong>
         <span>WUHAN HOUSING &amp; URBAN RENEWAL</span>
       </div>
     </RouterLink>

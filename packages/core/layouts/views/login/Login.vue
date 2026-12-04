@@ -5,22 +5,12 @@
     </header>
 
     <section class="hero">
-      <h1>数字住更综合管理平台</h1>
-      <ul class="feats">
-        <li v-for="item in FEATS" :key="item.t">
-          <span class="ic"><PortalIcon :name="item.i" :size="20" /></span>
-          <div>
-            <strong>{{ item.t }}</strong>
-            <em>{{ item.d }}</em>
-          </div>
-        </li>
-      </ul>
+      <h1>数智住更综合管理平台</h1>
     </section>
 
     <section class="panel">
       <div class="panel-head">
         <h2>欢迎登录</h2>
-        <p>数字住更综合管理平台 · 政务内部应用</p>
       </div>
 
       <div class="seg tabs3">
@@ -211,13 +201,6 @@
   const TABS: { k: TabKey; n: string }[] = [
     { k: 'account', n: '账号登录' },
     { k: 'sms', n: '短信登录' },
-  ];
-
-  const FEATS = [
-    { i: 'shield', t: '统一认证', d: '市·区两级账号，权限分级授权' },
-    { i: 'grid', t: '统一入口', d: '5 类 14 个业务系统一处触达' },
-    { i: 'layers', t: '统一数据视图', d: '武汉 13 区地图一屏看全局' },
-    { i: 'spark', t: '统一智能能力', d: '政策问答、自然语言查数、数图联动' },
   ];
 
   const REMEMBER_KEY = 'whzg_remember';

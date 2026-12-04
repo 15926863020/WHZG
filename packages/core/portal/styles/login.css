@@ -63,62 +63,6 @@
   background: linear-gradient(90deg, var(--brand), var(--brand-300));
 }
 
-.portal-login .feats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(180px, 1fr));
-  gap: clamp(12px, 1.5vw, 18px);
-  margin-top: clamp(28px, 4vh, 46px);
-  max-width: 600px;
-}
-
-@media (min-width: 1800px) {
-  .portal-login .feats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 1080px;
-  }
-}
-
-.portal-login .feats li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.3);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.portal-login .ic {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 50%;
-  color: var(--brand);
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(72, 146, 255, 0.2);
-  box-shadow: 0 4px 14px rgba(11, 47, 101, 0.1);
-}
-
-.portal-login .feats strong {
-  display: block;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--ink-1);
-}
-
-.portal-login .feats em {
-  display: block;
-  margin-top: 2px;
-  font-style: normal;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  line-height: 1.5;
-}
-
 /* ---------- 右侧登录面板 ---------- */
 .portal-login .panel {
   grid-column: 2;
@@ -143,12 +87,6 @@
   font-weight: 600;
   letter-spacing: 0.5px;
   color: var(--ink-1);
-}
-
-.portal-login .panel-head p {
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--ink-3);
 }
 
 .portal-login .tabs3 {
@@ -637,10 +575,6 @@
   .portal-login .hero h1 {
     font-size: clamp(24px, 5vw, 36px);
   }
-  .portal-login .feats {
-    grid-template-columns: repeat(2, minmax(160px, 1fr));
-    margin-top: 20px;
-  }
   .portal-login .panel {
     grid-column: 1;
     grid-row: 3;
@@ -661,19 +595,6 @@
   }
   .portal-login .hero h1 {
     font-size: 24px;
-  }
-  .portal-login .feats {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 14px;
-  }
-  .portal-login .feats strong,
-  .portal-login .feats em {
-    font-size: 14px;
-  }
-  .portal-login .ic {
-    width: 36px;
-    height: 36px;
   }
   .portal-login .panel {
     padding: 18px 16px 16px;

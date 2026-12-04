@@ -56,7 +56,7 @@ const px = computed(() => MARK_SIZE[props.size] ?? 32);
       <rect x="24.6" y="22.2" width="3.4" height="6.4" rx="1.2" fill="url(#whzg-logo-b)" opacity="0.8" />
     </svg>
     <div v-if="showText" class="logo-text">
-      <strong v-if="showTitle">数字住更综合管理平台</strong>
+      <strong v-if="showTitle">数智住更综合管理平台</strong>
       <span v-if="sub">{{ sub }}</span>
     </div>
   </div>
