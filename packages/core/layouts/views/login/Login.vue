@@ -6,6 +6,7 @@
 
     <section class="hero">
       <h1>数智住更综合管理平台</h1>
+      <p class="hero-slogan">匠心筑城 数智赋能 服务为民</p>
     </section>
 
     <section class="panel">
