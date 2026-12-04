@@ -97,10 +97,12 @@ onMounted(load);
   letter-spacing: 0.2px;
   line-height: 1.5;
   color: var(--ink-1);
+  text-align: center;
 }
 .article-meta {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   margin-top: 12px;
   padding-bottom: 14px;
@@ -123,7 +125,7 @@ onMounted(load);
   margin-top: 18px;
 }
 .article-body p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 2;
   color: var(--ink-2);
   text-indent: 2em;
@@ -133,7 +135,10 @@ onMounted(load);
   text-align: center;
 }
 .article-figure img {
-  max-width: 100%;
+  display: block;
+  width: 50%;
+  height: auto;
+  margin-inline: auto;
   border: 1px solid var(--line-soft);
   border-radius: var(--r-sm);
 }

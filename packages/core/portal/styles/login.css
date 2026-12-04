@@ -118,7 +118,10 @@
   gap: 4px;
 }
 
-.portal-login .field {
+/* 登录页输入框横向排列。
+ * 必须带上 .portal-scope 提高特异度：全局 components.css 里的 `.portal-scope .field`
+ * 同为 0,2,0 且生产构建中后加载（登录页样式被合进 layouts chunk），会把 flex-direction 抢成 column。 */
+.portal-scope.portal-login .field {
   display: flex;
   flex-direction: row;
   align-items: center;
