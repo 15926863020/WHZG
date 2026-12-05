@@ -121,8 +121,8 @@ export default defineConfig(({ command, mode }) => {
         vueTemplate: true, // default false
       }),
       ViteRestart({
-        // 通过这个插件，在修改vite.config.js文件则不需要重新运行也生效配置
-        restart: ['vite.config.js'],
+        // 通过这个插件，在修改vite.config.ts文件则不需要重新运行也生效配置
+        restart: ['vite.config.ts'],
       }),
       // h5环境增加 BUILD_TIME 和 BUILD_BRANCH
       UNI_PLATFORM === 'h5' && {

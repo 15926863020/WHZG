@@ -4,9 +4,10 @@
  * @author ThinkGem
 -->
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-// import { bpmMyTaskListData } from '@/api/bpm/bpmMyTask'
-import { useTokenStore } from '@/store/token'
+import type { HomeApp } from './home.mock'
+import { computed, ref } from 'vue'
+import { useUserStore } from '@/store/user'
+import { ALL_APPS, APP_CATEGORIES, MOCK_PHONE, SHORTCUT_APPS } from './home.mock'
 
 defineOptions({
   name: 'Home',
@@ -15,358 +16,346 @@ defineOptions({
 definePage({
   type: 'home',
   style: {
-    // navigationStyle: 'custom',
+    // 首页自定义头部：个人信息卡片直接顶到状态栏下方，不显示原生导航栏
+    navigationStyle: 'custom',
     navigationBarTitleText: '%sys.home%',
   },
 })
 
-// Banner 图片列表
-const imgList = ref([
-  '/static/jeesite/banner/1.svg',
-  '/static/jeesite/banner/2.svg',
-  '/static/jeesite/banner/3.svg',
-])
+const userStore = useUserStore()
 
-// 待办任务数量
-const todoCount = ref(0)
-
-// 获取 token store
-const tokenStore = useTokenStore()
-
-// 菜单列表
-const menuList = ref([
-  {
-    menuCode: 'a-1',
-    menuName: '增删改查',
-    menuIcon: 'i-carbon-document',
-    menuColor: '',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a13',
-        menuName: '列表',
-        menuIcon: 'i-carbon-thumbs-up',
-        menuColor: '',
-        url: '/pages/testData/list',
-      },
-      {
-        menuCode: 'a11',
-        menuName: '新增',
-        menuIcon: 'i-carbon-add-alt',
-        menuColor: '',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a10',
-        menuName: '请假',
-        menuIcon: 'i-carbon-time',
-        menuColor: '',
-        url: '/pages/oa/oaLeave/list',
-      },
-    ],
-  },
-  {
-    menuCode: 'a',
-    menuName: '公文管理',
-    menuIcon: 'i-carbon-home',
-    menuColor: '#919328',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a1',
-        menuName: '收文',
-        menuIcon: 'i-carbon-email',
-        menuColor: '#919328',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a2',
-        menuName: '发文',
-        menuIcon: 'i-carbon-bookmark',
-        menuColor: '#919328',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a3',
-        menuName: '查询',
-        menuIcon: 'i-carbon-search',
-        menuColor: '#919328',
-        url: '/pages/testData/list',
-      },
-    ],
-  },
-  {
-    menuCode: 'a-2',
-    menuName: '功能列表',
-    menuIcon: '',
-    menuColor: '#0d9311',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a21',
-        menuName: '找回密码',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/login/forget',
-      },
-      {
-        menuCode: 'a22',
-        menuName: '注册用户',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/login/register',
-      },
-      {
-        menuCode: 'a23',
-        menuName: '个人资料',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/info',
-      },
-      {
-        menuCode: 'a24',
-        menuName: '关于我们',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/about',
-      },
-      {
-        menuCode: 'a25',
-        menuName: '修改密码',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/pwd',
-      },
-      {
-        menuCode: 'a26',
-        menuName: '意见反馈',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/comment',
-      },
-      {
-        menuCode: 'a27',
-        menuName: '系统设置',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/setting',
-      },
-      {
-        menuCode: 'a28',
-        menuName: '列表演示',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/testData/list',
-      },
-      {
-        menuCode: 'a29',
-        menuName: '表单演示',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/testData/form',
-      },
-    ],
-  },
-])
-
-// 当前激活的菜单
-const activeMenus = ref<string[]>(['a-1', 'a', 'a-2'])
-
-// Banner 当前索引
-const currentBanner = ref(0)
-
-/**
- * 导航跳转
- */
-function navTo(url: string) {
-  if (!url)
-    return
-  if (url.includes('bpm') || url.includes('oa')) {
-    uni.showToast({ title: '专业版中实现...', icon: 'none' })
-    return
-  }
-  uni.navigateTo({ url })
-}
-
-/**
- * Banner 点击事件
- */
-function onBannerClick(index: number) {
-  console.log(`点击了第${index + 1}页图片`)
-}
-
-/**
- * 刷新待办数量
- */
-async function refreshCount() {
-  // 只有登录状态下才调用
-  if (!tokenStore.hasLogin) {
-    return
-  }
-
-  try {
-    const res: any = {} // await bpmMyTaskListData({ status: 1, pageSize: 1 })
-    // 兼容不同的返回数据结构
-    todoCount.value = res?.count || res?.data?.count || 0
-  }
-  catch (error) {
-    console.error('获取待办数量失败:', error)
-    // 失败时设置为 0,不影响页面正常使用
-    todoCount.value = 0
-  }
-}
-
-// 页面显示时刷新待办数量
-onMounted(() => {
-  refreshCount()
+/** 个人信息：未登录时给出占位文案，点击可去登录 */
+const isLogin = computed(() => !!userStore.userInfo.userName)
+const userName = computed(() => userStore.userInfo.userName || '未登录')
+/** 手机号：登录信息下行发真实手机号（11 位）时脱敏展示，否则用 Mock 数据 */
+const phone = computed(() => {
+  const code = userStore.loginInfo.user.loginCode || ''
+  return /^\d{11}$/.test(code) ? `${code.slice(0, 3)}****${code.slice(7)}` : MOCK_PHONE
 })
+const dept = computed(() => userStore.loginInfo.officeName || userStore.loginInfo.company || '未归属部门')
+
+/** 磁贴底色：与 jeesite-web 工作台、应用入口同一套调色板，按 id 稳定取色，同名应用同色 */
+const TONES: Array<[string, string]> = [
+  ['#4a8fe0', '#2a63c4'],
+  ['#52b0ec', '#2f86d0'],
+  ['#63b273', '#3d9152'],
+  ['#eaa63f', '#cf8420'],
+  ['#e2735f', '#c44a38'],
+  ['#4fb6ad', '#2b9089'],
+  ['#8f78d4', '#6a51b8'],
+  ['#c58a4e', '#a2672f'],
+]
+
+function toneOf(id: string) {
+  let sum = 0
+  for (let i = 0; i < id.length; i += 1)
+    sum += id.charCodeAt(i)
+  const [from, to] = TONES[sum % TONES.length]
+  return `linear-gradient(180deg, ${from}, ${to})`
+}
+
+/** 应用入口：按业务分组，每组默认 8 个，超出可收起/展开 */
+const PAGE_SIZE = 8
+const expanded = ref<Record<string, boolean>>({})
+
+const groups = computed(() =>
+  APP_CATEGORIES.map(name => ({ name, items: ALL_APPS.filter(item => item.category === name) })),
+)
+
+function visibleItems(name: string, items: HomeApp[]) {
+  return expanded.value[name] ? items : items.slice(0, PAGE_SIZE)
+}
+
+function toggleGroup(name: string) {
+  expanded.value[name] = !expanded.value[name]
+}
+
+/** 打开应用：站内应用（任务清单）跳子页面，外部系统暂未接入统一提示 */
+function openApp(app: HomeApp) {
+  if (app.id === 'portal-task') {
+    uni.navigateTo({ url: '/pages/task/index' })
+    return
+  }
+  uni.showToast({ title: `正在打开「${app.name}」`, icon: 'none' })
+}
+
+/** 未登录时点击个人信息去登录 */
+function goLogin() {
+  if (isLogin.value)
+    return
+  uni.navigateTo({ url: '/pages/sys/login/index' })
+}
 </script>
 
 <template>
-  <view class="home-page">
-    <!-- 语言切换 -->
-    <js-lang title="home.title" :show-btn="true" />
-
-    <!-- Banner 轮播 -->
-    <wd-swiper
-      v-model:current="currentBanner"
-      :list="imgList"
-      :autoplay="true"
-      :interval="3000"
-      height="350rpx"
-      class="swiper-image"
-      @click="onBannerClick"
-    />
-
-    <!-- 快捷入口 -->
-    <view class="toolbar">
-      <view class="custom-grid">
-        <!-- 待办任务 -->
-        <view class="custom-grid-item" @click="navTo('/pages/bpm/myTaskTodo')">
-          <view class="grid-icon-wrapper">
-            <wd-badge :value="todoCount" :max="99">
-              <js-icon icon="i-carbon-time" :size="40" color="#ea9a44" />
-            </wd-badge>
-          </view>
-          <text class="grid-text">待办任务</text>
+  <view class="home">
+    <!-- 个人信息 -->
+    <view class="profile">
+      <view class="profile-status" />
+      <view class="profile-body" @click="goLogin">
+        <view class="avatar">
+          <js-icon icon="i-carbon-user" :size="30" color="rgba(255, 255, 255, 0.95)" />
         </view>
-
-        <!-- 已办任务 -->
-        <view class="custom-grid-item" @click="navTo('/pages/bpm/myTaskHistory')">
-          <view class="grid-icon-wrapper">
-            <js-icon icon="i-carbon-checkmark-filled" :size="40" color="#47cb66" />
+        <view class="profile-info">
+          <view class="profile-name-row">
+            <text class="profile-name">{{ userName }}</text>
+            <view v-if="!isLogin" class="login-link">
+              <text>去登录</text>
+              <js-icon icon="i-carbon-arrow-right" :size="12" />
+            </view>
           </view>
-          <text class="grid-text">已办任务</text>
-        </view>
-
-        <!-- 我相关的 -->
-        <view class="custom-grid-item" @click="navTo('/pages/bpm/myRuntime')">
-          <view class="grid-icon-wrapper">
-            <js-icon icon="i-carbon-list-boxes" :size="40" color="#5a98ea" />
+          <view class="profile-meta">
+            <text class="profile-meta-text">{{ phone }} · {{ dept }}</text>
           </view>
-          <text class="grid-text">我相关的</text>
         </view>
       </view>
     </view>
 
-    <!-- 动态菜单 -->
-    <view class="menu-section">
-      <wd-collapse v-model="activeMenus">
-        <wd-collapse-item
-          v-for="menu in menuList"
-          :key="menu.menuCode"
-          :name="menu.menuCode"
-          :title="menu.menuName"
-        >
-          <template #title>
-            <view class="collapse-title">
-              <js-icon
-                :icon="menu.menuIcon || 'i-carbon:container-image'"
-                :size="20"
-                :color="menu.menuColor || '#666'"
-              />
-              <text :style="{ color: menu.menuColor || '#666' }">{{ menu.menuName }}</text>
-            </view>
-          </template>
-
-          <view class="custom-grid">
-            <view
-              v-for="child in menu.childList"
-              :key="child.menuCode"
-              class="custom-grid-item"
-              @click="navTo(child.url)"
-            >
-              <view class="grid-icon-wrapper">
-                <js-icon
-                  :icon="child.menuIcon || 'i-carbon:container-image'"
-                  :size="40"
-                  :color="child.menuColor || '#666'"
-                />
-              </view>
-              <text class="grid-text" :style="{ color: child.menuColor || '#666' }">{{ child.menuName }}</text>
-            </view>
+    <!-- 快捷入口：同 jeesite-web 工作台快捷入口，仅放站内应用 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="panel-bar" />
+        <text class="panel-title">快捷入口</text>
+      </view>
+      <view class="tile-grid">
+        <view v-for="app in SHORTCUT_APPS" :key="app.id" class="tile" @click="openApp(app)">
+          <view class="tile-icon" :style="{ background: toneOf(app.id) }">
+            <js-icon :icon="app.icon" :size="22" color="#fff" />
           </view>
-        </wd-collapse-item>
-      </wd-collapse>
+          <text class="tile-name">{{ app.name }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 应用入口：同 jeesite-web 应用入口页，四大业务分组，每组默认 2 行 × 4 列 -->
+    <view class="panel">
+      <view class="panel-head">
+        <view class="panel-bar" />
+        <text class="panel-title">应用入口</text>
+      </view>
+      <view v-for="group in groups" :key="group.name" class="group">
+        <view class="group-head">
+          <text class="group-name">{{ group.name }}</text>
+          <text class="group-count">{{ group.items.length }}</text>
+          <view
+            v-if="group.items.length > PAGE_SIZE"
+            class="group-toggle"
+            @click="toggleGroup(group.name)"
+          >
+            <text>{{ expanded[group.name] ? '收起' : '展开全部' }}</text>
+            <js-icon :icon="expanded[group.name] ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'" :size="12" />
+          </view>
+        </view>
+        <view class="tile-grid">
+          <view
+            v-for="app in visibleItems(group.name, group.items)"
+            :key="app.id"
+            class="tile"
+            @click="openApp(app)"
+          >
+            <view class="tile-icon" :style="{ background: toneOf(app.id) }">
+              <js-icon :icon="app.icon" :size="22" color="#fff" />
+            </view>
+            <text class="tile-name">{{ app.name }}</text>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
 
 <style scoped lang="scss">
-.home-page {
+.home {
   min-height: 100vh;
-  background-color: #f8f8f8;
-  padding-bottom: 20rpx;
+  background-color: #eff4fb;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
 }
 
-.swiper-image {
-  width: 100%;
+/* ---------- 个人信息 ---------- */
+.profile {
+  padding: 0 32rpx 44rpx;
+  border-radius: 0 0 32rpx 32rpx;
+  background: linear-gradient(135deg, #1a75ff, #4892ff);
+  box-shadow: 0 12rpx 28rpx -20rpx rgba(26, 117, 255, 0.9);
 }
 
-.toolbar {
-  margin-bottom: 20rpx;
-  background: #fff;
-  padding: 20rpx 0;
+.profile-status {
+  height: var(--status-bar-height);
 }
 
-.custom-grid {
+.profile-body {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding-top: 32rpx;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  flex: none;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.55);
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.profile-name {
+  font-size: 38rpx;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.5rpx;
+}
+
+.login-link {
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 20rpx;
+  background-color: rgba(255, 255, 255, 0.22);
+  font-size: 22rpx;
+  color: #fff;
+}
+
+.profile-meta {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 手机号与部门同一行展示，超长省略 */
+.profile-meta-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 面板 ---------- */
+.panel {
+  margin: 24rpx 24rpx 0;
+  padding: 4rpx 8rpx 12rpx;
+  border-radius: 24rpx;
+  background-color: #fff;
+  box-shadow: 0 10rpx 30rpx -24rpx rgba(22, 62, 128, 0.8);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 24rpx 12rpx 4rpx;
+}
+
+.panel-bar {
+  width: 8rpx;
+  height: 28rpx;
+  flex: none;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #63a0f2, #2a68cc);
+}
+
+.panel-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+  color: #1b2a3a;
+}
+
+/* ---------- 磁贴网格 ---------- */
+.tile-grid {
   display: flex;
   flex-wrap: wrap;
 }
 
-.custom-grid-item {
-  width: 33.33%;
+.tile {
+  width: 25%;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 18rpx 8rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.tile:active {
+  opacity: 0.75;
+}
+
+.tile-icon {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 20rpx 0;
-  cursor: pointer;
+  width: 88rpx;
+  height: 88rpx;
+  flex: none;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 16rpx -10rpx rgba(18, 55, 116, 0.7);
 }
 
-.custom-grid-item:active {
-  opacity: 0.7;
-}
-
-.grid-icon-wrapper {
-  position: relative;
-  display: inline-block;
-}
-
-.grid-text {
+.tile-name {
+  width: 100%;
+  margin-top: 12rpx;
   font-size: 24rpx;
-  color: #666;
-  margin-top: 10rpx;
+  line-height: 1.3;
+  text-align: center;
+  color: #3a4a5f;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.menu-section {
-  background: #fff;
+/* ---------- 业务分组 ---------- */
+.group {
+  margin-top: 12rpx;
 }
 
-.collapse-title {
+.group + .group {
+  margin-top: 8rpx;
+  border-top: 1rpx dashed #e8f0fa;
+}
+
+.group-head {
   display: flex;
   align-items: center;
   gap: 10rpx;
-  font-size: 28rpx;
+  padding: 18rpx 12rpx 2rpx;
+}
+
+.group-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #2c3e55;
+}
+
+.group-count {
+  padding: 2rpx 10rpx;
+  border-radius: 10rpx;
+  background-color: #e9f2ff;
+  font-size: 20rpx;
+  color: #5f88c2;
+}
+
+.group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #1a75ff;
 }
 </style>
