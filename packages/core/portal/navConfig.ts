@@ -57,6 +57,19 @@ export function isPortalRoute(path: string) {
   return PORTAL_ROUTE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
+/**
+ * 自带顶栏的**独立页签**路由前缀。
+ *
+ * 这类模块（目前是任务清单 `/task`）由工作台快捷入口 `window.open` 新开浏览器页签进入，
+ * 页签内顶部菜单是这个模块自己的四个功能页，因此外层不套门户顶栏、也不套后台侧边栏。
+ */
+export const STANDALONE_APP_PREFIXES = ['/task'];
+
+export function isStandaloneAppRoute(path: string) {
+  if (!path) return false;
+  return STANDALONE_APP_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
 /** 用于顶栏高亮：取路径首段 */
 export function topSegment(path: string) {
   const seg = path.split('/').filter(Boolean)[0] ?? '';

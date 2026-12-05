@@ -5,8 +5,11 @@
  * - 顶栏一级「系统管理 `/sys`」（component 为 /portal/common/pass-through，
  *   JeeSite 用 LAYOUT 渲染）→ 其下 6 个分组 → 组内 27 个末级页面。
  * - 顶栏一级「门户 `/portal`」标记为 hidden（**后台顶栏不出现「门户」菜单**，
- *   用户点 logo 名称回用户端）；其下 13 个门户页面仍注册为路由，
- *   由 PortalLayout 的顶栏消费。合计 40 个末级页面。
+ *   用户点 logo 名称回用户端）；其下门户页面仍注册为路由，
+ *   由 PortalLayout 的顶栏消费。
+ * - 另有「任务清单 `/task`」一组 hidden 路由（任务清单 / 计划填报 / 进展填报 / 统计分析）：
+ *   由工作台快捷入口 `window.open` 新开浏览器页签进入，外层用 TaskAppLayout，
+ *   页签内顶部菜单即这四页（见 navConfig 的 STANDALONE_APP_PREFIXES）。
  *
  * 6 个分组 = 主分支真实后端下发的 **5 个一级菜单**（组织管理 / 权限管理 /
  * 系统设置 / 系统监控 / 消息推送，2026-12-03 用 system 账号登录
@@ -66,7 +69,7 @@ function seedToRoute(i: SeedItem): AppRouteRecordRaw {
 
 export const MENU_TREE: AppRouteRecordRaw[] = groups.map(seedToRoute);
 
-/** 摊平后的 40 个末级页面：可见性与计数一律按叶子算，不含分组节点（现在是三层树） */
+/** 摊平后的末级页面：可见性与计数一律按叶子算，不含分组节点（现在是三层树） */
 function collectLeaves(items: SeedItem[], acc: SeedItem[] = []): SeedItem[] {
   items.forEach((item) => {
     if (item.children?.length) collectLeaves(item.children, acc);

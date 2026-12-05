@@ -161,6 +161,18 @@
    避免 .btn 与 .ant-btn 两套按钮样式并存、互相覆盖权重。
    个别页面需要改尺寸或色值的，用局部类名覆盖，不再新增自研按钮体系。 */
 
+/* 基座 packages/core/design/ant/btn.less 把 .ant-btn 重置成 display: inline-block，
+   而 PortalIcon 渲染的 svg 是 display: block：按钮落在 flex 容器里被 blockify 后，
+   图标与文字各占一行（表现为「图标和文案换行」）。这里在门户作用域收回 antd 原生的
+   inline-flex 行内弹性布局，管理端不受影响。 */
+.portal-scope .ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 /* ============ 标签 ============ */
 /* 基座 packages/core/design/ant/index.less 里有 `.ant-tag{font-size:14px!important}`，
    会把门户胶囊标签的字号顶到 14px（源门户是 12px）。这里用更高特异性 + !important
@@ -474,20 +486,30 @@
 }
 .portal-scope .filter-item {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   width: 190px;
 }
 .portal-scope .filter-item--wide {
   width: 280px;
 }
 .portal-scope .filter-item .field-label {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   font-size: 12px;
   color: var(--ink-3);
   font-weight: 600;
   letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+/* 字段名与选项同行：控件不再挤满整行，剩余宽度由控件吸收 */
+.portal-scope .filter-item > .input,
+.portal-scope .filter-item > .select {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 .portal-scope .filter-item .field-label::before {
   display: none;

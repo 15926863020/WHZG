@@ -179,3 +179,18 @@
   color: var(--ink-4);
   cursor: not-allowed;
 }
+
+/* 表格编号：看着是文字，悬停显下划线，提示可点进详情 */
+.portal-scope .link-no {
+  /* 去掉 UA 默认内边距，编号与表头左缘对齐 */
+  padding: 0;
+  color: var(--brand-600);
+  font-weight: 500;
+  text-align: left;
+  transition: color 0.16s ease;
+}
+.portal-scope .link-no:hover {
+  color: var(--brand-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

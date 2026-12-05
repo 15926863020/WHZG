@@ -3,10 +3,16 @@ import type {
   FavoriteCatalogGroup,
   MeetingSchedule,
   WorkbenchOverview,
+  WorkbenchTodos,
 } from '@jeesite/core/portal/types/domain';
 
 export function fetchWorkbenchOverview() {
   return portalRequest<WorkbenchOverview>('/workbench/overview');
+}
+
+/** 工作台待办统计：任务清单待办、应用系统待办、待核查进展、未读消息 */
+export function fetchWorkbenchTodos() {
+  return portalRequest<WorkbenchTodos>('/workbench/todos');
 }
 
 /** 我的数据：按收藏目录 key 返回分组后的数据目录 */

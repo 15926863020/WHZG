@@ -13,35 +13,6 @@ const apps = ref<AppItem[]>([]);
 const targetId = ref('');
 const keyword = ref('');
 
-/* ---- 我的常用：原 web 原型放在全局 user store，迁移后仅本页使用，就地落 localStorage ---- */
-const FAV_KEY = 'whzg.favorites';
-/** 演示环境预置常用应用：城市体检平台 + 房管政务服务平台 */
-const DEFAULT_FAVORITES = ['AP-URB-01', 'AP-OFC-01'];
-
-function readFavorites(): string[] {
-  try {
-    const raw = localStorage.getItem(FAV_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [...DEFAULT_FAVORITES];
-  } catch {
-    return [...DEFAULT_FAVORITES];
-  }
-}
-
-const favorites = ref<string[]>(readFavorites());
-
-function isFavorite(id: string) {
-  return favorites.value.includes(id);
-}
-
-/** 返回 true 表示本次是「加入」 */
-function toggleFavorite(id: string) {
-  const index = favorites.value.indexOf(id);
-  if (index > -1) favorites.value.splice(index, 1);
-  else favorites.value.push(id);
-  localStorage.setItem(FAV_KEY, JSON.stringify(favorites.value));
-  return index === -1;
-}
-
 /* ---- 顶部全局搜索：跳统一搜索页，由其贯通数据 / 资讯 / 应用 / AI 四类资源 ---- */
 function goSearch() {
   const text = keyword.value.trim();
@@ -53,12 +24,7 @@ const groups = computed(() =>
   APP_CATEGORIES.map((name) => ({ name, items: apps.value.filter((item) => item.category === name) })),
 );
 
-/* ---- 我的常用：按收藏顺序回查应用，过滤掉已不存在的 id ---- */
-const favoriteApps = computed(() =>
-  favorites.value.map((id) => apps.value.find((item) => item.id === id)).filter((item): item is AppItem => Boolean(item)),
-);
-
-/** 卡片短名：去掉括号注释，超过 20 字截断 */
+/* ---- 卡片短名：去掉括号注释，超过 20 字截断 ---- */
 function shortName(item: AppItem) {
   const name = item.name.replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '');
   return name.length > 20 ? `${name.slice(0, 20)}…` : name;
@@ -83,13 +49,22 @@ function toneOf(id: string) {
   return { background: `linear-gradient(180deg, ${from}, ${to})` };
 }
 
-function onToggleFavorite(item: AppItem) {
-  const added = toggleFavorite(item.id);
-  message.success(added ? '已加入我的常用' : '已移出我的常用');
-}
-
+/* ---- 已接入直连地址的应用新页签打开；未接入的只提示 ---- */
 function openApp(item: AppItem) {
-  message.success(`正在通过统一身份认证跳转 · ${item.name}`);
+  if (!item.url) {
+    message.warning(`「${item.name}」暂无直连地址，请联系信息中心接入`);
+    return;
+  }
+  const win = window.open(item.url, '_blank');
+  if (win) {
+    try {
+      win.opener = null;
+    } catch {
+      /* 跳转后的窗口属其他域，无法写 opener，忽略 */
+    }
+    return;
+  }
+  message.warning('新页签被浏览器拦截，请在地址栏允许本站弹出窗口后重试');
 }
 
 /* ---- 折叠：每组默认只显示 2 行 × 4 列 = 8 个，超出部分展开/收起 ---- */
@@ -108,7 +83,6 @@ function expandFor(id: string) {
   for (const g of groups.value) {
     if (g.items.findIndex((it) => it.id === id) >= PAGE_SIZE) expanded.value[g.name] = true;
   }
-  if (favoriteApps.value.findIndex((it) => it.id === id) >= PAGE_SIZE) expanded.value.fav = true;
 }
 
 /* ---- 统一搜索携带 ?app=id 进入时：滚动定位并高亮目标卡片 ---- */
@@ -184,23 +158,18 @@ onBeforeUnmount(() => {
             class="svc-card"
             :class="{ 'is-target': item.id === targetId }"
             :data-app="item.id"
-            :title="`${item.name} · ${item.owner}`"
+            :title="item.url ? `${item.name} · ${item.owner} · ${item.url}` : `${item.name} · ${item.owner}`"
             role="button"
             tabindex="0"
             @click="openApp(item)"
             @keyup.enter="openApp(item)"
           >
-            <button
-              type="button"
-              class="svc-star"
-              :class="{ on: isFavorite(item.id) }"
-              :title="isFavorite(item.id) ? '取消常用' : '加入我的常用'"
-              @click.stop="onToggleFavorite(item)"
-            >
-              {{ isFavorite(item.id) ? '★' : '☆' }}
-            </button>
             <span class="svc-i" :style="toneOf(item.id)">
               <PortalIcon :name="item.icon" :size="22" />
+              <!-- 已接入真实地址：图标右下角对勾标记 -->
+              <span v-if="item.url" class="svc-ok" title="已接入直连地址">
+                <PortalIcon name="check" :size="10" />
+              </span>
             </span>
             <div class="svc-tx">
               <div class="svc-t">{{ shortName(item) }}</div>
@@ -209,48 +178,6 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div v-else class="svc-empty"></div>
-      </section>
-
-      <section class="svc-sec">
-        <div class="svc-sh">
-          <i></i>
-          <span>我的常用</span>
-          <em>{{ favoriteApps.length }}</em>
-          <button
-            v-if="favoriteApps.length > PAGE_SIZE"
-            type="button"
-            class="svc-toggle"
-            :class="{ on: expanded.fav }"
-            @click="toggleGroup('fav')"
-          >
-            {{ expanded.fav ? '收起' : `展开全部 ${favoriteApps.length} 个` }}
-            <PortalIcon :name="expanded.fav ? 'chevron-up' : 'chevron-down'" :size="14" />
-          </button>
-        </div>
-        <div v-if="favoriteApps.length" class="svc-grid">
-          <div
-            v-for="item in visibleItems('fav', favoriteApps)"
-            :key="item.id"
-            class="svc-card"
-            :class="{ 'is-target': item.id === targetId }"
-            :data-app="item.id"
-            :title="`${item.name} · ${item.owner}`"
-            role="button"
-            tabindex="0"
-            @click="openApp(item)"
-            @keyup.enter="openApp(item)"
-          >
-            <button type="button" class="svc-star on" title="取消常用" @click.stop="onToggleFavorite(item)">★</button>
-            <span class="svc-i" :style="toneOf(item.id)">
-              <PortalIcon :name="item.icon" :size="22" />
-            </span>
-            <div class="svc-tx">
-              <div class="svc-t">{{ shortName(item) }}</div>
-              <div class="svc-s">{{ item.description || item.owner }}</div>
-            </div>
-          </div>
-        </div>
-        <div v-else class="svc-empty">还没有常用应用 —— 把鼠标移到应用卡片上，点击右上角 ☆ 即可添加</div>
       </section>
     </div>
   </div>
@@ -360,6 +287,22 @@ onBeforeUnmount(() => {
   border-color: var(--brand-500);
   box-shadow: 0 0 0 3px rgba(42, 104, 204, 0.18);
 }
+/* 已接入直连地址：图标右下角的对勾 */
+.svc-ok {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #2fa36b;
+  color: #fff;
+  box-shadow: 0 2px 6px -2px rgba(47, 163, 107, 0.85);
+}
 .svc-tx {
   flex: 1;
   min-width: 0;
@@ -402,38 +345,6 @@ onBeforeUnmount(() => {
 }
 .svc-card:hover .svc-i {
   transform: translateY(-1px);
-}
-.svc-star {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  font-size: 14px;
-  line-height: 1;
-  color: #b7c5d6;
-  cursor: pointer;
-  opacity: 0.45;
-  transition:
-    opacity 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease,
-    background 0.15s ease;
-}
-.svc-star:hover {
-  opacity: 1;
-  color: #2f6fe4;
-  background: #eef5ff;
-  transform: scale(1.15);
-}
-.svc-star.on {
-  opacity: 1;
-  color: #f0a13a;
 }
 .svc-empty {
   border: 1px dashed #cbdeee;

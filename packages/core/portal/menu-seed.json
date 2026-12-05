@@ -550,5 +550,116 @@
         "menuTarget": ""
       }
     ]
+  },
+  {
+    "menuName": "任务清单",
+    "menuHref": "/task",
+    "component": "/portal/common/pass-through",
+    "redirect": "/task/list",
+    "menuIcon": "clipboard",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 只做 /task 的落地重定向，实际页面在下面四条",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "任务清单",
+    "menuHref": "/task/list",
+    "component": "/portal/tasklist/list",
+    "menuIcon": "list",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | A 标准列表 | 用户端/任务清单/任务清单.md",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "计划填报",
+    "menuHref": "/task/plan",
+    "component": "/portal/tasklist/plan",
+    "menuIcon": "clipboard",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | B 表单列表 | 用户端/任务清单/计划填报.md",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "新增任务清单",
+    "menuHref": "/task/plan/create",
+    "component": "/portal/tasklist/plan-editor",
+    "menuIcon": "clipboard",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 计划填报子级页面 | 新增",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "编辑任务清单",
+    "menuHref": "/task/plan/:id/edit",
+    "component": "/portal/tasklist/plan-editor",
+    "menuIcon": "clipboard",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 计划填报子级页面 | 编辑",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "任务清单详情",
+    "menuHref": "/task/plan/:id/view",
+    "component": "/portal/tasklist/plan-editor",
+    "menuIcon": "clipboard",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 计划填报子级页面 | 只读查看",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "任务详情",
+    "menuHref": "/task/task/:id/view",
+    "component": "/portal/tasklist/task-detail",
+    "menuIcon": "file",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 任务清单 / 进展填报子级页面 | 单条任务只读详情",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "进展填报",
+    "menuHref": "/task/progress",
+    "component": "/portal/tasklist/progress",
+    "menuIcon": "edit",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | C 表格填报 | 用户端/任务清单/进展填报.md",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "进展填报详情",
+    "menuHref": "/task/progress/:id/view",
+    "component": "/portal/tasklist/task-detail",
+    "menuIcon": "file",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | 进展填报子级页面 | 单条任务只读详情",
+    "menuUrl": "",
+    "menuTarget": ""
+  },
+  {
+    "menuName": "统计分析",
+    "menuHref": "/task/stat",
+    "component": "/portal/tasklist/stat",
+    "menuIcon": "chart",
+    "roles": "ALL",
+    "hidden": true,
+    "menuRemarks": "I10 独立页签 | D 指标看板 | 用户端/任务清单/统计分析.md",
+    "menuUrl": "",
+    "menuTarget": ""
   }
 ]

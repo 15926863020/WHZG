@@ -14,6 +14,29 @@ import {
   NEWS,
   buildFavoriteGroups,
 } from './db/portal'
+import {
+  DEPTS,
+  TASK_SOURCE_OPTIONS,
+  TASK_TYPE_OPTIONS,
+  addSupervise,
+  checkProgress,
+  confirmTask,
+  deleteList,
+  filterTasks,
+  listDetail,
+  listSummaries,
+  nextListNo,
+  nextTaskNo,
+  saveList,
+  saveProgress,
+  statMonthly,
+  statTemplateRows,
+  statYearly,
+  taskDetail,
+  taskProgressHistory,
+  yearOptions,
+} from './db/tasklist'
+import type { CheckLight, TaskListDraft } from '@jeesite/core/portal/types/tasklist'
 
 /** 门户 mock 请求参数（与 adapter 的调用约定一致） */
 export interface RequestOptions {
@@ -52,6 +75,9 @@ const passwords: Record<string, string> = {}
 
 /** 演示环境短信验证码（与登录页找回密码一致） */
 const DEMO_SMS_CODE = '888888'
+
+/** 演示：各应用系统待办汇总值（接后端后由各应用系统统一待办接口汇总） */
+const APP_TODO_TOTAL = 23
 
 function currentPassword(account: string) {
   return passwords[account] ?? DEMO_PASSWORD
@@ -110,6 +136,29 @@ const handlers: Record<string, Handler> = {
     news: NEWS.slice(0, 7),
     apps: APPS,
   }),
+
+  /* ---- 工作台待办统计：任务清单 / 应用系统 ---- */
+  'GET /workbench/todos': () => {
+    const rows = filterTasks({})
+    return {
+      items: [
+        {
+          key: 'task',
+          name: '任务清单待办',
+          value: rows.filter((row) => row.status !== '已完结').length,
+          unit: '项',
+          path: '/task/list',
+        },
+        {
+          key: 'app',
+          name: '应用系统待办',
+          value: APP_TODO_TOTAL,
+          unit: '项',
+          path: '/apps',
+        },
+      ],
+    }
+  },
 
   /* ---- 我的数据（已收藏的数据目录） ---- */
   'GET /workbench/favorites': ({ query }) => {
@@ -335,6 +384,96 @@ const handlers: Record<string, Handler> = {
     })
     return { unread: 0 }
   },
+
+  /* ---- 任务清单（督办） ---- */
+  'GET /tasklist/depts': () => DEPTS,
+
+  /* 下拉框选项：来源、类型、年度，统一由后端给，页面不写死枚举 */
+  'GET /tasklist/options': () => ({
+    sources: TASK_SOURCE_OPTIONS,
+    types: TASK_TYPE_OPTIONS,
+    years: yearOptions(),
+  }),
+
+  'GET /tasklist/number': ({ query }) => {
+    const dept = String(query.dept ?? '')
+    if (!dept) throw new Error('请先选择处室')
+    return { listNo: nextListNo(dept), taskNo: nextTaskNo(dept) }
+  },
+
+  'GET /tasklist/lists': () => listSummaries(),
+
+  'GET /tasklist/lists/:id': ({ params }) => {
+    const detail = listDetail(params.id)
+    if (!detail) throw new Error('任务清单不存在')
+    return detail
+  },
+
+  'POST /tasklist/lists': ({ body }) => {
+    const draft = body as unknown as TaskListDraft
+    if (!String(draft.name ?? '').trim()) throw new Error('请填写任务名称')
+    if (!draft.tasks?.length) throw new Error('请至少添加一条子任务')
+    return saveList(draft, Boolean(body.submit))
+  },
+
+  'DELETE /tasklist/lists/:id': ({ params }) => deleteList(params.id),
+
+  'POST /tasklist/lists/:id/supervise': ({ params, body }) =>
+    addSupervise(params.id, String(body.content ?? '')),
+
+  'GET /tasklist/tasks': ({ query }) =>
+    paginate(
+      filterTasks({
+        year: String(query.year ?? ''),
+        source: String(query.source ?? ''),
+        dept: String(query.dept ?? ''),
+        type: String(query.type ?? ''),
+        status: String(query.status ?? ''),
+        checkStatus: String(query.checkStatus ?? ''),
+        reportWay: String(query.reportWay ?? ''),
+        keyword: String(query.keyword ?? ''),
+      }),
+      query,
+    ),
+
+  'GET /tasklist/tasks/:id': ({ params }) => {
+    const detail = taskDetail(params.id)
+    if (!detail) throw new Error('任务不存在')
+    return detail
+  },
+
+  'GET /tasklist/tasks/:id/progress': ({ params }) => taskProgressHistory(params.id),
+
+  'POST /tasklist/tasks/:id/confirm': ({ params }) => confirmTask(params.id),
+
+  'POST /tasklist/tasks/:id/progress': ({ params, body }) =>
+    saveProgress(params.id, {
+      isDone: Boolean(body.isDone),
+      isFinish: Boolean(body.isFinish),
+      detail: String(body.detail ?? ''),
+      periodKey: body.periodKey ? String(body.periodKey) : undefined,
+    }),
+
+  'POST /tasklist/tasks/:id/check': ({ params, body }) =>
+    checkProgress(params.id, { checkLight: String(body.checkLight ?? '') as CheckLight }),
+
+  'GET /tasklist/stat/monthly': ({ query }) =>
+    statMonthly({
+      year: String(query.year ?? ''),
+      month: String(query.month ?? ''),
+      dept: String(query.dept ?? ''),
+      type: String(query.type ?? ''),
+      reportWay: String(query.reportWay ?? ''),
+    }),
+
+  'GET /tasklist/stat/yearly': ({ query }) =>
+    statYearly({
+      year: String(query.year ?? ''),
+      dept: String(query.dept ?? ''),
+      type: String(query.type ?? ''),
+    }),
+
+  'GET /tasklist/stat/template': () => statTemplateRows(),
 }
 
 function matchPattern(pattern: string, path: string): Record<string, string> | null {

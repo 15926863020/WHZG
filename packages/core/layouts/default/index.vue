@@ -1,7 +1,9 @@
 <template>
+  <!-- 独立页签模块（任务清单 /task）：自带顶栏与顶部菜单，外层不再套门户或后台布局 -->
+  <TaskAppLayout v-if="isStandaloneApp" />
   <!-- 用户端门户路由：换成源门户的一体化顶栏外壳（内容区仍由基座 PageLayout 渲染）。
        管理端等其余路由继续走基座默认布局（侧边栏 + 多页签）。 -->
-  <PortalLayout v-if="isPortalLayout" />
+  <PortalLayout v-else-if="isPortalLayout" />
   <Layout v-else class="jeesite-default-layout" v-bind="lockEvents">
     <LayoutFeatures />
     <LayoutHeader fixed v-if="getShowFullHeaderRef" />
@@ -21,7 +23,7 @@
   import { useRoute } from 'vue-router';
   import { Layout } from 'antdv-next';
   import { createAsyncComponent } from '@jeesite/core/utils/factory/createAsyncComponent';
-  import { isPortalRoute } from '@jeesite/core/portal/navConfig';
+  import { isPortalRoute, isStandaloneAppRoute } from '@jeesite/core/portal/navConfig';
 
   import LayoutHeader from './header/index.vue';
   import LayoutContent from './content/index.vue';
@@ -36,12 +38,14 @@
   import { switchSkin } from '@jeesite/core/api/sys/login';
 
   const PortalLayout = createAsyncComponent(() => import('@jeesite/core/portal/layouts/PortalLayout.vue'));
+  const TaskAppLayout = createAsyncComponent(() => import('@jeesite/core/portal/layouts/TaskAppLayout.vue'));
 
   const LayoutFeatures = createAsyncComponent(() => import('@jeesite/core/layouts/default/feature/index.vue'));
   const LayoutFooter = createAsyncComponent(() => import('@jeesite/core/layouts/default/footer/index.vue'));
 
   const route = useRoute();
   const isPortalLayout = computed(() => isPortalRoute(route.path));
+  const isStandaloneApp = computed(() => isStandaloneAppRoute(route.path));
 
   const { getIsMobile } = useAppInject();
   const { getShowFullHeaderRef } = useHeaderSetting();

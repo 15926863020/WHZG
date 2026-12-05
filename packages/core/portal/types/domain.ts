@@ -46,6 +46,23 @@ export interface WorkbenchOverview {
   apps: AppItem[]
 }
 
+/** 工作台待办统计项 */
+export interface TodoStatItem {
+  key: string
+  /** 统计名称，如「任务清单待办」 */
+  name: string
+  value: number
+  /** 单位，如「项」「条」 */
+  unit: string
+  /** 点击跳转路径 */
+  path: string
+}
+
+/** 工作台待办统计 */
+export interface WorkbenchTodos {
+  items: TodoStatItem[]
+}
+
 /** 已收藏的数据目录（二级目录） */
 export interface FavoriteCatalogItem {
   key: string

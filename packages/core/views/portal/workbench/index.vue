@@ -3,28 +3,77 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Card, Empty, Flex, message } from 'antdv-next';
 import PortalIcon from '@jeesite/core/portal/components/PortalIcon.vue';
-import { fetchMeetingSchedule, fetchWorkbenchOverview } from '@jeesite/core/portal/api/workbench';
-import type { MeetingGroup, WorkbenchOverview } from '@jeesite/core/portal/types/domain';
+import { fetchMeetingSchedule, fetchWorkbenchOverview, fetchWorkbenchTodos } from '@jeesite/core/portal/api/workbench';
+import type { MeetingGroup, TodoStatItem, WorkbenchOverview } from '@jeesite/core/portal/types/domain';
 
 const router = useRouter();
 
 const data = ref<WorkbenchOverview | null>(null);
+const todoStats = ref<TodoStatItem[]>([]);
 const meetingGroups = ref<MeetingGroup[]>([]);
 const meetingDate = ref('');
 const loading = ref(true);
 
-/* ---- 快捷入口：全部已授权应用平铺，不按业务域分组 ---- */
-const appEntries = computed(() =>
-  (data.value?.apps ?? []).map((item) => ({
-    key: item.id,
-    name: item.name,
-    icon: item.icon,
-  })),
-);
+/* ---- 快捷入口：站内应用（任务清单）+ 外部业务系统 ----
+   站内应用是独立页签应用，跳本门户路由；外部系统按其地址直接新开浏览器页签 */
+interface QuickApp {
+  key: string;
+  name: string;
+  icon: string;
+  /** 站内路由，如 /task/list */
+  path?: string;
+  /** 外部系统地址 */
+  url?: string;
+}
+
+const QUICK_APPS: QuickApp[] = [
+  { key: 'portal-task', name: '任务清单', icon: 'clipboard', path: '/task/list' },
+  { key: 'app-hanzhiban', name: '汉智办', icon: 'dashboard', url: 'http://10.41.243.6:8080/jyh/' },
+  { key: 'app-worksite-safety', name: '安全风险防控一张图', icon: 'shield', url: 'http://10.13.31.36:8003/worksite-safety' },
+  { key: 'app-tunnel-gas', name: '中毒窒息风险防控一张图', icon: 'warning', url: 'http://10.32.248.101:8701/guanlang/tunnel' },
+  { key: 'app-urban-renewal', name: '城市更新一张图', icon: 'map', url: 'http://10.13.31.129:8086/whcg169' },
+  { key: 'app-house-collapse', name: '老旧房屋坍塌风险防控一张图', icon: 'home', url: 'http://10.32.248.101:8701/ljtt/' },
+];
+
+const appEntries = computed(() => QUICK_APPS);
 
 function openApp(id: string) {
-  const target = (data.value?.apps ?? []).find((item) => item.id === id);
-  message.success(`正在打开「${target?.name ?? '应用'}」…（演示环境不跳转外部系统）`);
+  const target = appEntries.value.find((item) => item.key === id);
+  if (!target) return;
+  const href = target.url ?? (target.path ? router.resolve(target.path).href : '');
+  if (!href) {
+    message.success(`正在打开「${target.name}」…（演示环境不跳转外部系统）`);
+    return;
+  }
+  /* 被浏览器拦截时不劫持当前页，只提示 */
+  const win = window.open(href, '_blank');
+  if (win) {
+    try {
+      win.opener = null;
+    } catch {
+      /* 跨域窗口不可写，忽略 */
+    }
+    return;
+  }
+  message.warning('新页签被浏览器拦截，请在地址栏允许本站弹出窗口后重试');
+}
+
+/* ---- 待办统计：任务清单是独立页签应用，进新页签；其余站内跳转 ---- */
+function openTodo(path: string) {
+  if (!path.startsWith('/task')) {
+    router.push(path);
+    return;
+  }
+  const win = window.open(router.resolve(path).href, '_blank');
+  if (win) {
+    try {
+      win.opener = null;
+    } catch {
+      /* 跨域窗口不可写，忽略 */
+    }
+    return;
+  }
+  message.warning('新页签被浏览器拦截，请在地址栏允许本站弹出窗口后重试');
 }
 
 /* ---- 会议日程：可选日期，按会议室正序分组 ---- */
@@ -105,8 +154,9 @@ function formatDateTime(value: string) {
 }
 
 async function load() {
-  const [overview] = await Promise.all([fetchWorkbenchOverview(), loadMeetings()]);
+  const [overview, todos] = await Promise.all([fetchWorkbenchOverview(), fetchWorkbenchTodos(), loadMeetings()]);
   data.value = overview;
+  todoStats.value = todos.items;
 }
 
 onMounted(async () => {
@@ -140,8 +190,54 @@ function toneOf(key: string) {
 <template>
   <div class="wb portal-scope">
     <div class="wb-grid">
-      <!-- 左：工作动态（上）+ 常用应用（下） -->
+      <!-- 左：待办统计（上）+ 快捷入口 + 工作动态（下） -->
       <div class="col-main">
+        <Card v-if="todoStats.length" class="wb-panel pt-todo" variant="borderless">
+          <template #title>
+            <span class="ap-ico"><PortalIcon name="bell" :size="12" /></span>
+            <h3 class="ap-title">我的待办</h3>
+          </template>
+          <template #extra>
+            <div class="td-inline">
+              <template v-for="(item, index) in todoStats" :key="item.key">
+                <span v-if="index > 0" class="td-sep">·</span>
+                <button
+                  type="button"
+                  class="td-item"
+                  :title="`${item.name} ${item.value}${item.unit}`"
+                  @click="openTodo(item.path)"
+                >
+                  <span class="td-name">{{ item.name }}</span>
+                  <b class="td-value">{{ item.value }}<i class="td-unit">{{ item.unit }}</i></b>
+                </button>
+              </template>
+            </div>
+          </template>
+        </Card>
+
+        <Card class="wb-panel wb-panel--scroll pt-apps" variant="borderless">
+          <template #title>
+            <span class="ap-ico"><PortalIcon name="apps" :size="12" /></span>
+            <h3 class="ap-title">快捷入口</h3>
+          </template>
+          <Flex v-if="appEntries.length" class="wb-apps" wrap :gap="12">
+            <button
+              v-for="item in appEntries"
+              :key="item.key"
+              type="button"
+              class="cg-item"
+              :title="item.name"
+              @click="openApp(item.key)"
+            >
+              <span class="cg-tile" :style="toneOf(item.key)">
+                <PortalIcon :name="item.icon || 'apps'" :size="22" />
+              </span>
+              <b class="cg-name">{{ item.name }}</b>
+            </button>
+          </Flex>
+          <Empty v-else :styles="{ image: { height: '40px' } }" description="暂无已授权应用" />
+        </Card>
+
         <Card class="wb-panel wb-panel--flush pt-news" variant="borderless">
           <template #title>
             <span class="ap-ico"><PortalIcon name="file" :size="12" /></span>
@@ -160,34 +256,6 @@ function toneOf(key: string) {
             </li>
           </ul>
           <Empty v-else :styles="{ image: { height: '40px' } }" description="暂无资讯" />
-        </Card>
-
-        <Card class="wb-panel wb-panel--scroll pt-apps" variant="borderless">
-          <template #title>
-            <span class="ap-ico"><PortalIcon name="apps" :size="12" /></span>
-            <h3 class="ap-title">快捷入口</h3>
-          </template>
-          <template #extra>
-            <button type="button" class="lnk" @click="router.push('/apps')">
-              更多应用 <PortalIcon name="arrowRight" :size="11" />
-            </button>
-          </template>
-          <Flex v-if="appEntries.length" class="wb-apps" wrap :gap="16">
-            <button
-              v-for="item in appEntries"
-              :key="item.key"
-              type="button"
-              class="cg-item"
-              :title="item.name"
-              @click="openApp(item.key)"
-            >
-              <span class="cg-tile" :style="toneOf(item.key)">
-                <PortalIcon :name="item.icon || 'apps'" :size="22" />
-              </span>
-              <b class="cg-name">{{ item.name }}</b>
-            </button>
-          </Flex>
-          <Empty v-else :styles="{ image: { height: '40px' } }" description="暂无已授权应用" />
         </Card>
       </div>
 
@@ -281,11 +349,59 @@ function toneOf(key: string) {
   min-height: 0;
   min-width: 0;
 }
-.pt-news {
-  flex: 1;
-  min-height: 0;
+/* ---------- 我的待办：标题栏右侧并排展示两项统计 ---------- */
+.pt-todo {
+  flex: none;
+}
+.pt-todo :deep(.ant-card-body) {
+  display: none;
+}
+.td-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.td-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background 0.16s ease;
+}
+.td-item:hover {
+  background: rgba(42, 107, 232, 0.08);
+}
+.td-name {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.td-value {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+.td-unit {
+  margin-left: 1px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--ink-4);
+}
+.td-sep {
+  font-size: 12px;
+  color: var(--ink-4);
+  user-select: none;
 }
 .pt-apps {
+  flex: none;
+  max-height: 50%;
+  min-height: 0;
+}
+.pt-news {
   flex: 1;
   min-height: 0;
 }
@@ -482,22 +598,25 @@ function toneOf(key: string) {
   color: var(--ink-4);
 }
 
-/* ---------- 快捷入口：固定宽度磁贴，按行自动换行 ---------- */
+/* ---------- 快捷入口：图标在上、名称在下的紧凑磁贴，按行自动换行 ---------- */
 .wb-apps {
   margin: 4px 0 6px;
 }
 .cg-item {
   flex: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: 280px;
-  height: 100px;
-  padding: 0 16px;
+  /* 名称有一行也有两行，顶部对齐才能让图标跨磁贴对齐 */
+  justify-content: flex-start;
+  gap: 8px;
+  width: 104px;
+  height: 104px;
+  padding: 14px 8px 10px;
   border-radius: 12px;
   border: 1px solid #e9f1fd;
   background: linear-gradient(180deg, #fbfdff, #f7fbff);
-  text-align: left;
+  text-align: center;
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
 }
 .cg-item:hover {
@@ -510,8 +629,8 @@ function toneOf(key: string) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border-radius: 12px;
   color: #fff;
@@ -522,18 +641,18 @@ function toneOf(key: string) {
   transform: translateY(-1px);
 }
 .cg-name {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+  /* 长名称（如「老旧房屋坍塌风险防控一张图」）允许折两行，超出省略 */
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--ink-2);
-  white-space: normal;
   overflow: hidden;
-  text-align: left;
+  text-align: center;
 }
 .cg-item:hover .cg-name {
   color: var(--accent-ink);
